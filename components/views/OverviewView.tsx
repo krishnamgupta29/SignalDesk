@@ -1,0 +1,445 @@
+"use client";
+
+import React from "react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  FileSearch,
+  FlaskConical,
+  PieChart,
+  RefreshCw,
+  ShieldAlert,
+  TrendingUp,
+} from "lucide-react";
+import {
+  AnalysisResult,
+  EntityProfile,
+  Language,
+  MarketRecordDTO,
+  PortfolioResponseDTO,
+} from "@/lib/types";
+import { t } from "@/lib/i18n";
+import { PriceSparkline } from "@/components/PriceSparkline";
+import { VerificationBadge } from "@/components/StatusBadge";
+
+export type NavTab =
+  | "overview"
+  | "research"
+  | "forecasts"
+  | "portfolio"
+  | "shock-lab"
+  | "methodology";
+
+export function OverviewView({
+  mode,
+  symbolOrEntityId,
+  demoEntity,
+  marketRecord,
+  marketError,
+  analysis,
+  analysisError,
+  portfolio,
+  isLoading,
+  lang,
+  onNavigate,
+  onRetry,
+}: {
+  mode: "demo" | "live";
+  symbolOrEntityId: string;
+  demoEntity?: EntityProfile;
+  marketRecord: MarketRecordDTO | null;
+  marketError: string | null;
+  analysis: AnalysisResult | null;
+  analysisError: string | null;
+  portfolio: PortfolioResponseDTO | null;
+  isLoading: boolean;
+  lang: Language;
+  onNavigate: (tab: NavTab) => void;
+  onRetry: () => void;
+}) {
+  const copy = t(lang);
+
+  const displayName =
+    mode === "demo"
+      ? (demoEntity?.displayName ?? symbolOrEntityId)
+      : (marketRecord?.symbol ?? symbolOrEntityId);
+
+  const sectorLabel =
+    mode === "demo"
+      ? lang === "hi"
+        ? (demoEntity?.sectorHi ?? "सिंथेटिक डेमो")
+        : (demoEntity?.sector ?? "Synthetic Demo")
+      : lang === "hi"
+        ? "लाइव NSE इक्विटी"
+        : "Live NSE Equity";
+
+  return (
+    <div className="space-y-6">
+      {/* Guided First-Time Investor / Judge Banner */}
+      <div className="rounded-xl border border-[#60A5FA]/30 bg-[#121722] p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#60A5FA]">
+              {copy.inspectNextTitle}
+            </div>
+            <p className="mt-1 text-sm text-slate-200">{copy.inspectNextBody}</p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate("research")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#60A5FA] px-3 py-2 text-xs font-semibold text-[#0B0E14] hover:bg-[#60A5FA]/90"
+            >
+              <FileSearch className="h-3.5 w-3.5" />
+              <span>{copy.openResearch}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("shock-lab")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2230] bg-[#0E131D] px-3 py-2 text-xs font-medium text-slate-200 hover:border-[#60A5FA]/50 hover:text-white"
+            >
+              <FlaskConical className="h-3.5 w-3.5 text-[#FBBF24]" />
+              <span>{copy.openShockLab}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Explicit Live Provider / Analysis Error State (Never silently falls back to demo) */}
+      {(marketError || analysisError) && (
+        <div
+          role="alert"
+          className="rounded-xl border border-[#F87171]/40 bg-[#F87171]/10 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5 text-xs text-slate-100">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#F87171] mt-0.5" />
+            <div>
+              <div className="font-semibold text-[#F87171]">
+                {lang === "hi"
+                  ? "डेटा या विश्लेषण लोड करने में त्रुटि"
+                  : "Provider or Analysis Error (No synthetic fallback applied)"}
+              </div>
+              <p className="mt-1 text-slate-200">
+                {marketError || analysisError}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#F87171]/40 bg-[#0E131D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1B2230]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{copy.retry}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Snapshot Grid */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        {/* Market Snapshot */}
+        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3 lg:col-span-2">
+          {isLoading && !marketRecord ? (
+            <div className="space-y-3 animate-pulse">
+              <div className="h-5 w-40 rounded bg-[#1B2230]" />
+              <div className="h-32 w-full rounded bg-[#0E131D]" />
+            </div>
+          ) : marketRecord && marketRecord.providerStatus === "OK" ? (
+            <>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div className="text-xs font-medium text-slate-400">
+                    {sectorLabel} · {marketRecord.exchange} ({marketRecord.currency})
+                  </div>
+                  <h2 className="text-lg font-semibold text-white">
+                    {displayName}
+                  </h2>
+                </div>
+                <div className="text-right font-mono tabular-nums">
+                  <div className="text-lg font-semibold text-white">
+                    {marketRecord.lastPrice !== null
+                      ? `₹${marketRecord.lastPrice.toFixed(2)}`
+                      : "N/A"}
+                  </div>
+                  <div
+                    className={`text-xs font-medium ${
+                      (marketRecord.priceChangePct ?? 0) >= 0
+                        ? "text-[#34D399]"
+                        : "text-[#F87171]"
+                    }`}
+                  >
+                    {marketRecord.priceChangePct !== null
+                      ? `${marketRecord.priceChangePct >= 0 ? "+" : ""}${marketRecord.priceChangePct.toFixed(1)}%`
+                      : "N/A"}{" "}
+                    · Vol{" "}
+                    {marketRecord.volatility30dPct !== null
+                      ? `${marketRecord.volatility30dPct.toFixed(1)}%`
+                      : "N/A"}
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-sm leading-relaxed text-slate-300">
+                {mode === "demo"
+                  ? lang === "hi"
+                    ? demoEntity?.summaryHi
+                    : demoEntity?.summary
+                  : lang === "hi"
+                    ? `${marketRecord.providerName} से प्राप्त शैक्षणिक डेटा (${marketRecord.freshnessDetail ?? marketRecord.dataDelayStatus})।`
+                    : `Informational/educational market data from ${marketRecord.providerName}. ${marketRecord.freshnessDetail ?? (marketRecord.dataDelayStatus === "DELAYED_1_3M" ? copy.delayed1_3m : marketRecord.dataDelayStatus === "DELAYED_15M" ? copy.delayed15m : marketRecord.dataDelayStatus)}`}
+              </p>
+
+              <PriceSparkline
+                series={marketRecord.priceSeries}
+                entityName={displayName}
+                isSynthetic={mode === "demo"}
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono tabular-nums">
+                <span>
+                  Source: {marketRecord.sourceIdentifier} · Data:{" "}
+                  {marketRecord.dataTimestamp.slice(0, 16).replace("T", " ")}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  {copy.retrievedAt}:{" "}
+                  {new Date(marketRecord.retrievalTimestamp).toLocaleTimeString()}
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-6 text-center text-xs text-slate-400">
+              {marketError
+                ? marketError
+                : "Select a demo entity or load a valid NSE symbol."}
+            </div>
+          )}
+        </div>
+
+        {/* Forecast Probability Card */}
+        <div className="flex flex-col justify-between rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-4">
+          {analysis ? (
+            <>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <TrendingUp className="h-3.5 w-3.5 text-[#60A5FA]" />
+                    {lang === "hi" ? "4-सप्ताह पूर्वानुमान" : "4-Week Forecast"}
+                  </span>
+                  <span className="rounded border border-[#1B2230] bg-[#0E131D] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                    {analysis.forecast.evidenceStrength} Evidence
+                  </span>
+                </div>
+
+                <div className="flex items-baseline gap-2 pt-1 font-mono tabular-nums">
+                  <span className="text-3xl font-bold text-white">
+                    {analysis.forecast.probabilityPct}%
+                  </span>
+                  <span className="text-sm text-slate-400">
+                    ±{analysis.forecast.uncertaintyBandPct}%
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-300">
+                  {lang === "hi"
+                    ? analysis.forecast.targetHi
+                    : analysis.forecast.target}
+                </p>
+              </div>
+
+              <div className="space-y-2 rounded-lg border border-[#1B2230] bg-[#0E131D] p-3 text-xs">
+                <div className="flex items-center justify-between text-slate-400">
+                  <span>Verified Claims</span>
+                  <span className="font-mono tabular-nums text-[#34D399]">
+                    {analysis.verifiedClaimsCount}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-400">
+                  <span>Unverified Excluded</span>
+                  <span className="font-mono tabular-nums text-[#FBBF24]">
+                    {analysis.unverifiedClaimsCount}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-400">
+                  <span>Quarantined Threats</span>
+                  <span className="font-mono tabular-nums text-[#F87171]">
+                    {analysis.quarantinedCount}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onNavigate("forecasts")}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#1B2230] bg-[#0E131D] px-3 py-2 text-xs font-medium text-[#60A5FA] hover:border-[#60A5FA]/50"
+              >
+                <span>
+                  {lang === "hi"
+                    ? "पूर्वानुमान और ब्रियर नोट्स देखें"
+                    : "Inspect Forecast & Calibration"}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </>
+          ) : isLoading ? (
+            <div className="space-y-3 animate-pulse py-4">
+              <div className="h-4 w-28 rounded bg-[#1B2230]" />
+              <div className="h-8 w-24 rounded bg-[#1B2230]" />
+              <div className="h-20 w-full rounded bg-[#0E131D]" />
+            </div>
+          ) : (
+            <div className="text-xs text-slate-400 py-8 text-center">
+              Forecast unavailable until provider & analysis succeed.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Latest Judge Thesis & Portfolio Headline Row */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-white">
+              {lang === "hi"
+                ? "जज निष्कर्ष (सरल भाषा में)"
+                : "Latest Judge Thesis (Plain Language)"}
+            </h3>
+            {analysis && <VerificationBadge status="Verified" lang={lang} />}
+          </div>
+          {analysis ? (
+            <>
+              <p className="text-sm leading-relaxed text-slate-200">
+                {lang === "hi" ? analysis.plainSummaryHi : analysis.plainSummary}
+              </p>
+              {analysis.forecast.whyItChanged && (
+                <div className="rounded-lg border border-[#60A5FA]/30 bg-[#60A5FA]/10 p-3 text-xs text-slate-200">
+                  <span className="font-semibold text-[#60A5FA]">
+                    Why it changed:{" "}
+                  </span>
+                  {lang === "hi"
+                    ? analysis.forecast.whyItChangedHi
+                    : analysis.forecast.whyItChanged}
+                </div>
+              )}
+              <div className="text-xs text-slate-400">
+                Trigger:{" "}
+                <span className="text-slate-300">
+                  {analysis.forecast.triggerLabel}
+                </span>
+              </div>
+            </>
+          ) : isLoading ? (
+            <div className="space-y-2 animate-pulse">
+              <div className="h-4 w-full rounded bg-[#1B2230]" />
+              <div className="h-4 w-5/6 rounded bg-[#1B2230]" />
+            </div>
+          ) : (
+            <p className="text-xs text-slate-400">No active thesis available.</p>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-white">
+              <PieChart className="h-4 w-4 text-[#34D399]" />
+              <span>
+                {lang === "hi"
+                  ? "पेपर पोर्टफोलियो और जोखिम सीमा"
+                  : "Paper Portfolio & Risk Guardrails"}
+              </span>
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate("portfolio")}
+              className="text-xs font-medium text-[#60A5FA] hover:underline"
+            >
+              View Portfolio →
+            </button>
+          </div>
+          {portfolio ? (
+            <>
+              <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-2.5">
+                  <div className="text-slate-400">Position Cap</div>
+                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-white">
+                    {portfolio.policy.maxSinglePositionPct}% max
+                  </div>
+                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#34D399]">
+                    <CheckCircle2 className="h-3 w-3" /> Enforced
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-2.5">
+                  <div className="text-slate-400">Sector Cap</div>
+                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-white">
+                    {portfolio.policy.maxSectorExposurePct}% max
+                  </div>
+                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#34D399]">
+                    <CheckCircle2 className="h-3 w-3" /> Enforced
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-2.5">
+                  <div className="text-slate-400">Sharpe / Max DD</div>
+                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-white">
+                    {portfolio.measuredSeriesMetrics.available
+                      ? `${portfolio.measuredSeriesMetrics.sharpeRatio ?? "N/A"} / -${portfolio.measuredSeriesMetrics.maxDrawdownPct?.toFixed(2)}%`
+                      : "Unavailable"}
+                  </div>
+                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#FBBF24]">
+                    <ShieldAlert className="h-3 w-3" /> Cap{" "}
+                    {portfolio.policy.maxDrawdownLimitPct}%
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-slate-400">
+                {lang === "hi"
+                  ? `केवल पेपर ट्रेडिंग (₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} वर्चुअल पूंजी)। कोई वास्तविक ब्रोकरेज कनेक्शन नहीं।`
+                  : `Educational paper portfolio only (₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} virtual capital). Never connects to a brokerage.`}
+              </p>
+            </>
+          ) : (
+            <div className="text-xs text-slate-400">
+              Loading portfolio metrics from backend...
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Compact "How this answer was produced" Provenance Panel */}
+      {analysis && (
+        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1B2230]">
+            <span className="font-semibold uppercase tracking-wider text-slate-400">
+              {lang === "hi"
+                ? "यह उत्तर कैसे तैयार किया गया"
+                : "How this answer was produced"}
+            </span>
+            <span className="font-mono text-[11px] text-[#60A5FA]">
+              {analysis.agentExecution?.mode ?? analysis.engineMode} ·{" "}
+              {analysis.agentExecution?.externalCallsCount ?? 0} LLM call(s)
+            </span>
+          </div>
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-4 text-slate-300 font-mono text-[11px]">
+            <div>
+              <span className="text-slate-500 block font-sans">Provider</span>
+              {marketRecord?.providerName ?? "N/A"}
+            </div>
+            <div>
+              <span className="text-slate-500 block font-sans">Delay / Mode</span>
+              {marketRecord?.dataDelayStatus ?? analysis.datasetMode}
+            </div>
+            <div>
+              <span className="text-slate-500 block font-sans">Snapshot Cutoff</span>
+              {analysis.datasetCutoff.slice(0, 16).replace("T", " ")}
+            </div>
+            <div>
+              <span className="text-slate-500 block font-sans">Calibration</span>
+              {analysis.brierSummary?.calibrationStatus ?? "NOT_ENOUGH_OUTCOMES"}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
