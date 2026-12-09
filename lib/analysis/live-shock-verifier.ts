@@ -1,6 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { DATA_POLICY } from "@/lib/data/provider-policy";
+import { fetchOfficialRbiPolicyDecisions } from "@/lib/data/providers/rbi-policy";
 import { fetchLiveResearchSources } from "@/lib/data/providers/research-sources";
 import { SourceDocument } from "@/lib/types";
 import {
@@ -12,6 +13,7 @@ import {
   matchQuotePrice,
   QuoteFactValidation,
   validateQuoteFacts,
+  verifyRbiClaimAgainstDecisions,
 } from "./live-shock-matchers";
 
 export {
@@ -122,14 +124,57 @@ export async function verifyLiveShockAgainstNseMcp(
   const retrievalTime = new Date().toISOString();
 
   // 1a. Macro / RBI policy-rate claims:
-  // NSE issuer-announcement RSS and stock quotes are NOT authoritative for RBI decisions.
+  // Verify ONLY against official RBI RSS feeds (pressreleases_rss.xml / notifications_rss.xml).
+  // NSE issuer-announcement RSS and stock quotes are NEVER authoritative for RBI decisions.
   if (MACRO_POLICY_RE.test(combinedText)) {
-    return {
-      userDocument: untrustedUserDoc,
-      status: "UNVERIFIED",
-      reason:
-        "Could not verify macro/RBI policy claim from configured sources: no official RBI policy-rate source is connected, and NSE issuer announcements or stock quotes do not verify RBI decisions.",
-    };
+    try {
+      const rbiRes = await fetchOfficialRbiPolicyDecisions();
+      const outcome = verifyRbiClaimAgainstDecisions(
+        rbiRes.decisions,
+        combinedText
+      );
+      if (outcome.status === "EVENT_VERIFIED" && outcome.decision) {
+        const d = outcome.decision;
+        const rbiDoc: SourceDocument = {
+          documentId: `DOC-RBI-POLICY-${d.publicationDate}-${Date.now()}`,
+          entityId: doc.entityId,
+          sourceType: "Filing",
+          trustTier: "Primary",
+          timestamp: d.publicationTimestamp,
+          title: `RBI Official Policy Decision — ${d.title}`,
+          origin: "Reserve Bank of India (Official RSS · Monetary Policy)",
+          sourceUrl: d.canonicalUrl,
+          isUserInjected: true,
+          passages: [
+            {
+              id: "P1",
+              label: "RBI Official Monetary Policy Passage",
+              text: `${d.exactPassage} [Published: ${d.publicationTimestamp} | Action: ${d.action} | Change: ${d.basisPoints} bps | Resulting Repo Rate: ${d.resultingRepoRatePct.toFixed(2)}%]`,
+            },
+          ],
+        };
+        return {
+          userDocument: untrustedUserDoc,
+          corroboratedDocument: rbiDoc,
+          status: "EVENT_VERIFIED",
+          reason: outcome.reason,
+        };
+      }
+      return {
+        userDocument: untrustedUserDoc,
+        status: "UNVERIFIED",
+        reason: outcome.reason,
+      };
+    } catch (err) {
+      return {
+        userDocument: untrustedUserDoc,
+        status: "UNVERIFIED",
+        reason:
+          err instanceof Error
+            ? `Could not verify RBI policy claim (${err.message}).`
+            : "Could not verify RBI policy claim from official RBI feeds.",
+      };
+    }
   }
 
   // 1b. Causal / issuer-specific news claims:

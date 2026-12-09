@@ -164,7 +164,7 @@ export function ShockLabView({
         <div className="space-y-1.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             {mode === "live"
-              ? "Live Shock Test Scenarios (Verified Server-Side via NSE MCP)"
+              ? "Live Shock Test Scenarios (Verified Server-Side via NSE MCP & Official RBI RSS)"
               : "DEMO FIXTURE Scenarios (Synthetic Test Inputs — Not Real News)"}
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -264,7 +264,7 @@ export function ShockLabView({
             </div>
             <div className="sm:col-span-1 rounded-lg border border-[#FBBF24]/25 bg-[#FBBF24]/5 px-3 py-2 text-xs text-slate-300">
               <div className="font-medium text-[#FBBF24]">Trust is assigned by the server</div>
-              <p className="mt-1">Manual inputs stay unverified regardless of claimed source type. Only fixed, server-allowlisted demo scenarios can use synthetic trusted evidence.</p>
+              <p className="mt-1">Manual inputs stay <code className="text-slate-200">SocialUnverified</code>. Live mode checks RBI policy claims against official RBI RSS (date/action/bps/rate) and quote checks against NSE CM Market (price/change/time only).</p>
             </div>
             <div className="sm:col-span-1">
               <label

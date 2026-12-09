@@ -1,10 +1,13 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import http from "node:http";
 import {
   matchAnnouncementEvidence,
   matchCorporateAction,
+  parseRbiMonetaryPolicyDecision,
   validateQuoteFacts,
+  verifyRbiClaimAgainstDecisions,
 } from "../lib/analysis/live-shock-matchers.ts";
 
 const PORT = 3100 + Math.floor(Math.random() * 500);
@@ -642,6 +645,244 @@ describe("SignalDesk Server Trust Boundaries & Invariants", () => {
       "percentage change",
       "timestamp",
     ]);
+  });
+
+  it("9. Pure RBI policy parser & verifier regression (exact fields, circulars mentioning repo rate, mismatches)", () => {
+    // Circular merely mentioning "repo rate" without a decision must return null
+    assert.equal(
+      parseRbiMonetaryPolicyDecision({
+        title: "Standing Liquidity Facility for Primary Dealers",
+        link: "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64150",
+        pubDate: "Wed, 09 Dec 2026 11:20:00",
+        descriptionText:
+          "The Standing Liquidity Facility is provided at the prevailing repo rate for eligible primary dealers.",
+      }),
+      null
+    );
+
+    // Valid official 50-bps increase to 6.50%
+    const parsed50 = parseRbiMonetaryPolicyDecision({
+      title: "Monetary Policy Statement, 2026-27 Resolution of the Monetary Policy Committee (MPC)",
+      link: "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64999",
+      pubDate: "Wed, 09 Dec 2026 10:00:00",
+      descriptionText:
+        "The Monetary Policy Committee (MPC) decided to increase the policy repo rate under the liquidity adjustment facility (LAF) by 50 basis points to 6.50 per cent with immediate effect.",
+    });
+    assert.ok(parsed50);
+    assert.equal(parsed50.publicationDate, "2026-12-09");
+    assert.equal(parsed50.action, "increase");
+    assert.equal(parsed50.basisPoints, 50);
+    assert.equal(parsed50.resultingRepoRatePct, 6.5);
+
+    // Exact match -> EVENT_VERIFIED
+    const okMatch = verifyRbiClaimAgainstDecisions(
+      [parsed50],
+      "RBI increased repo rate by 50 bps to 6.50% on 2026-12-09."
+    );
+    assert.equal(okMatch.status, "EVENT_VERIFIED");
+
+    // Wrong date -> MISMATCHED
+    assert.equal(
+      verifyRbiClaimAgainstDecisions(
+        [parsed50],
+        "RBI increased repo rate by 50 bps to 6.50% on 2026-11-01."
+      ).status,
+      "MISMATCHED"
+    );
+
+    // Wrong bps -> MISMATCHED
+    assert.equal(
+      verifyRbiClaimAgainstDecisions(
+        [parsed50],
+        "RBI increased repo rate by 25 bps to 6.50% on 2026-12-09."
+      ).status,
+      "MISMATCHED"
+    );
+
+    // Wrong direction -> MISMATCHED
+    assert.equal(
+      verifyRbiClaimAgainstDecisions(
+        [parsed50],
+        "RBI cut repo rate by 50 bps to 6.50% on 2026-12-09."
+      ).status,
+      "MISMATCHED"
+    );
+
+    // Wrong resulting rate -> MISMATCHED
+    assert.equal(
+      verifyRbiClaimAgainstDecisions(
+        [parsed50],
+        "RBI increased repo rate by 50 bps to 7.00% on 2026-12-09."
+      ).status,
+      "MISMATCHED"
+    );
+  });
+});
+
+describe("RBI Official Monetary Policy Verification (Mocked Official RBI RSS)", () => {
+  const RBI_PORT = 3700 + Math.floor(Math.random() * 200);
+  const MOCK_RSS_URL = `http://127.0.0.1:${RBI_PORT}/pressreleases_rss.xml`;
+  const APP_PORT = 3900 + Math.floor(Math.random() * 200);
+  const APP_URL = `http://127.0.0.1:${APP_PORT}`;
+  let mockRbiServer;
+  let appProc;
+
+  before(async () => {
+    const rssXml = `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>PRESS RELEASES FROM RBI</title>
+<item>
+  <title><![CDATA[Standing Liquidity Facility Mentioning Repo Rate]]></title>
+  <link>https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64150</link>
+  <pubDate>Wed, 09 Dec 2026 09:00:00</pubDate>
+  <description><![CDATA[<p>Liquidity facility continues at the prevailing repo rate.</p>]]></description>
+</item>
+<item>
+  <title><![CDATA[Monetary Policy Statement, 2026-27 Resolution of the Monetary Policy Committee (MPC)]]></title>
+  <link>https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64999</link>
+  <pubDate>Wed, 09 Dec 2026 10:00:00</pubDate>
+  <description><![CDATA[<p>The Monetary Policy Committee (MPC) decided to increase the policy repo rate under the liquidity adjustment facility (LAF) by 50 basis points to 6.50 per cent with immediate effect.</p>]]></description>
+</item>
+</channel></rss>`;
+
+    mockRbiServer = http.createServer((req, res) => {
+      res.writeHead(200, { "Content-Type": "text/xml; charset=utf-8" });
+      res.end(rssXml);
+    });
+    await new Promise((resolve) => mockRbiServer.listen(RBI_PORT, "127.0.0.1", resolve));
+
+    appProc = spawn("npx", ["next", "start", "-p", String(APP_PORT)], {
+      cwd: process.cwd(),
+      stdio: "ignore",
+      shell: true,
+      env: {
+        ...process.env,
+        RBI_PRESS_RELEASES_RSS_URL: MOCK_RSS_URL,
+      },
+    });
+    await waitForServer(`${APP_URL}/api/market?entityId=A17&mode=demo`);
+  });
+
+  after(() => {
+    if (appProc && !appProc.killed) {
+      appProc.kill();
+    }
+    if (mockRbiServer) {
+      mockRbiServer.close();
+    }
+  });
+
+  it("verifies matching 50-bps RBI hike with RBI citation, keeps user doc SocialUnverified, preserves rollingReplay, and rejects wrong date/bps/direction", async () => {
+    const baseRes = await fetch(`${APP_URL}/api/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entityId: "RELIANCE", mode: "live", provider: "nse_mcp" }),
+    });
+    assert.equal(baseRes.status, 200);
+    const baseData = await baseRes.json();
+
+    // 1. Matching 50-bps increase to 6.50% on 2026-12-09
+    const rbiRes = await fetch(`${APP_URL}/api/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        entityId: "RELIANCE",
+        mode: "live",
+        provider: "nse_mcp",
+        extraDocs: [
+          {
+            documentId: "DOC-USER-RBI-50BPS",
+            entityId: "RELIANCE",
+            sourceType: "News",
+            trustTier: "Primary",
+            sourceUrl: "https://untrusted-user-blog.example/rbi",
+            timestamp: new Date().toISOString(),
+            title: "User RBI 50 bps Hike Report",
+            passages: [
+              {
+                id: "P1",
+                text: "RBI increased policy repo rate by 50 bps to 6.50% on 2026-12-09.",
+              },
+            ],
+          },
+        ],
+        previousHistory: baseData.forecastHistory,
+      }),
+    });
+    assert.equal(rbiRes.status, 200);
+    const rbiData = await rbiRes.json();
+
+    assert.ok(
+      rbiData.forecast.triggerLabel.startsWith("RBI Event Verified (Macro Policy):"),
+      `Expected RBI Event Verified trigger, got: ${rbiData.forecast.triggerLabel}`
+    );
+    // Transparent explanation of insufficient company exposure without inventing directional probability shift
+    assert.equal(rbiData.forecast.probabilityPct, baseData.forecast.probabilityPct);
+    assert.ok(
+      rbiData.forecast.whyItChanged.includes("insufficient"),
+      "Should explain insufficient issuer-specific exposure limitation"
+    );
+
+    // Server-fetched RBI citation must have official rbi.org.in canonical URL, Primary tier, and passage
+    const rbiClaim = rbiData.claims.find((c) =>
+      c.documentId.startsWith("DOC-RBI-POLICY-")
+    );
+    assert.ok(rbiClaim, "Separate server-fetched RBI citation claim must exist");
+    assert.equal(rbiClaim.trustTier, "Primary");
+    assert.equal(
+      rbiClaim.sourceUrl,
+      "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64999"
+    );
+    assert.ok(rbiClaim.quotedPassage.includes("50 basis points to 6.50 per cent"));
+
+    // User-submitted doc must remain SocialUnverified (never promoted)
+    const userDocInStore = rbiData.sourceDocuments.find(
+      (d) => d.documentId === "DOC-USER-RBI-50BPS"
+    );
+    assert.ok(userDocInStore);
+    assert.equal(userDocInStore.trustTier, "SocialUnverified");
+
+    // rollingReplay and prior snapshot unchanged
+    assert.deepEqual(rbiData.rollingReplay, baseData.rollingReplay);
+    assert.equal(rbiData.forecastHistory[0].id, baseData.forecastHistory[0].id);
+    assert.equal(
+      rbiData.forecastHistory[0].probabilityPct,
+      baseData.forecastHistory[0].probabilityPct
+    );
+
+    // 2. Wrong date, wrong bps, wrong direction -> Unverified & forecast protected
+    for (const [docId, text] of [
+      ["DOC-RBI-WRONG-DATE", "RBI increased repo rate by 50 bps to 6.50% on 2026-11-01."],
+      ["DOC-RBI-WRONG-BPS", "RBI increased repo rate by 25 bps to 6.50% on 2026-12-09."],
+      ["DOC-RBI-WRONG-DIR", "RBI cut repo rate by 50 bps to 6.50% on 2026-12-09."],
+    ]) {
+      const badRes = await fetch(`${APP_URL}/api/analyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entityId: "RELIANCE",
+          mode: "live",
+          provider: "nse_mcp",
+          extraDocs: [
+            {
+              documentId: docId,
+              entityId: "RELIANCE",
+              sourceType: "News",
+              trustTier: "Primary",
+              timestamp: new Date().toISOString(),
+              title: "Mismatched RBI Claim",
+              passages: [{ id: "P1", text }],
+            },
+          ],
+        }),
+      });
+      assert.equal(badRes.status, 200);
+      const badData = await badRes.json();
+      assert.ok(
+        badData.forecast.triggerLabel.startsWith("Unverified Scenario"),
+        `${docId} must stay Unverified, got: ${badData.forecast.triggerLabel}`
+      );
+      assert.equal(badData.forecast.probabilityPct, baseData.forecast.probabilityPct);
+    }
   });
 });
 

@@ -34,6 +34,14 @@ export const DATA_POLICY = {
     process.env.NSE_MCP_CMMKT_URL?.trim() ||
     "https://mcp.nseindia.in/cmmkt/mcp",
 
+  /** Official RBI RSS endpoints (no-auth official Reserve Bank of India feeds) */
+  rbiPressReleasesRssUrl:
+    process.env.RBI_PRESS_RELEASES_RSS_URL?.trim() ||
+    "https://www.rbi.org.in/pressreleases_rss.xml",
+  rbiNotificationsRssUrl:
+    process.env.RBI_NOTIFICATIONS_RSS_URL?.trim() ||
+    "https://www.rbi.org.in/notifications_rss.xml",
+
   /** Disabled by Upstox published policy for educational/paper-trading apps */
   allowUpstoxUserDisplay: false,
 

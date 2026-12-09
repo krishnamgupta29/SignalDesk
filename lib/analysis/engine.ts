@@ -108,6 +108,8 @@ function runBullAnalyst(
 ): StructuredClaim[] {
   const claims: StructuredClaim[] = [];
   for (const doc of admittedDocs) {
+    // Macro RBI policy releases must not be turned into directional Bull stock claims without issuer exposure evidence
+    if (doc.documentId.startsWith("DOC-RBI-POLICY-")) continue;
     for (const passage of doc.passages) {
       if (BULL_PATTERNS.some((re) => re.test(passage.text))) {
         const resolved = resolvePassageForEntity(
@@ -159,6 +161,8 @@ function runBearAnalyst(
 ): StructuredClaim[] {
   const claims: StructuredClaim[] = [];
   for (const doc of admittedDocs) {
+    // Macro RBI policy releases must not be turned into directional Bear stock claims without issuer exposure evidence
+    if (doc.documentId.startsWith("DOC-RBI-POLICY-")) continue;
     for (const passage of doc.passages) {
       if (BEAR_PATTERNS.some((re) => re.test(passage.text))) {
         const resolved = resolvePassageForEntity(
@@ -265,7 +269,33 @@ function assembleAnalysis(params: {
     llmOverride && llmOverride.bearClaims.length > 0
       ? llmOverride.bearClaims
       : runBearAnalyst(entity.id, admittedDocs, allDocs);
-  const claims = [...bullClaims, ...bearClaims];
+  const rbiDocs = admittedDocs.filter((d) =>
+    d.documentId.startsWith("DOC-RBI-POLICY-")
+  );
+  const rbiClaims: StructuredClaim[] = rbiDocs.flatMap((doc) =>
+    doc.passages.map((passage) => ({
+      id: `CLM-RBI-${doc.documentId}-${passage.id}`,
+      entityId: entity.id,
+      role: "judge",
+      claimText: `Official RBI macro policy decision: ${doc.title}`,
+      documentId: doc.documentId,
+      passageId: passage.id,
+      quotedPassage: passage.text,
+      sourceTimestamp: doc.timestamp,
+      topic: doc.sourceType,
+      verificationStatus: "Verified",
+      confidence: "High",
+      claimType: "SOURCED_FACT",
+      rationale:
+        "Verified official RBI monetary-policy RSS decision. Macro context only — issuer-specific exposure evidence is insufficient to infer a directional stock effect.",
+      documentTitle: doc.title,
+      documentOrigin: doc.origin,
+      sourceUrl: doc.sourceUrl,
+      trustTier: doc.trustTier,
+    }))
+  );
+
+  const claims = [...bullClaims, ...bearClaims, ...rbiClaims];
 
   const verifiedBull = bullClaims.filter(
     (c) => c.verificationStatus === "Verified"
@@ -329,11 +359,14 @@ function assembleAnalysis(params: {
     const isQuoteCorroborated = lastA.documentId.startsWith(
       "DOC-CORROBORATED-QUOTE-"
     );
+    const isRbiPolicy = lastA.documentId.startsWith("DOC-RBI-POLICY-");
     triggerLabel = isQuoteAttached
       ? `Live Quote Attached (Lookup Only): ${lastA.title}`
       : isQuoteCorroborated
         ? `Quote Facts Corroborated (Price/Change/Time Only): ${lastA.title}`
-        : `Event Verified (Authoritative Source): ${lastA.title}`;
+        : isRbiPolicy
+          ? `RBI Event Verified (Macro Policy): ${lastA.title}`
+          : `Event Verified (Authoritative Source): ${lastA.title}`;
     const prevProb = prevLatest ? prevLatest.probabilityPct : quant.probabilityPct;
     const delta = quant.probabilityPct - prevProb;
     const deltaStr = delta >= 0 ? `+${delta}%` : `${delta}%`;
@@ -341,12 +374,16 @@ function assembleAnalysis(params: {
       ? `Server attached a live NSE quote snapshot from "${lastA.origin}" (lookup only; no specific user event was verified). User-submitted text remained untrusted. Quantitative probability: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr}).`
       : isQuoteCorroborated
         ? `Server corroborated only the claimed quote facts (symbol/price/change/time) from "${lastA.origin}". User-submitted text remained untrusted and broader events/causes remain unverified. Quantitative probability: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr}).`
-        : `Authoritative source "${lastA.title}" (${lastA.origin}) verified the event. Quantitative probability moved from ${prevProb}% to ${quant.probabilityPct}% (${deltaStr}).`;
+        : isRbiPolicy
+          ? `Official RBI monetary-policy decision verified (${lastA.origin}). Analysis updated with official RBI macro context; quantitative probability remained at ${quant.probabilityPct}% (${deltaStr}) because issuer-specific rate-exposure evidence for ${entity.id} is insufficient to attribute a directional stock effect.`
+          : `Authoritative source "${lastA.title}" (${lastA.origin}) verified the event. Quantitative probability moved from ${prevProb}% to ${quant.probabilityPct}% (${deltaStr}).`;
     whyItChangedHi = isQuoteAttached
       ? `सर्वर ने केवल लाइव NSE भाव संलग्न किया (लुकअप केवल; किसी उपयोगकर्ता घटना की पुष्टि नहीं हुई)। मात्रात्मक संभावना: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr})।`
       : isQuoteCorroborated
         ? `सर्वर ने केवल दावा किए गए बाज़ार भाव तथ्यों (सिंबल/मूल्य/बदलाव/समय) की पुष्टि की। मात्रात्मक संभावना: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr})।`
-        : `आधिकारिक स्रोत "${lastA.title}" ने घटना की पुष्टि की। मात्रात्मक संभावना ${prevProb}% से बदलकर ${quant.probabilityPct}% (${deltaStr}) हो गई।`;
+        : isRbiPolicy
+          ? `आधिकारिक RBI मौद्रिक-नीति निर्णय सत्यापित हुआ (${lastA.origin})। विश्लेषण में आधिकारिक RBI मैक्रो संदर्भ जोड़ा गया है, लेकिन ${entity.id} के लिए कंपनी-विशिष्ट ब्याज-दर प्रभाव का पर्याप्त प्रमाण न होने से संभावना ${quant.probabilityPct}% (${deltaStr}) पर अपरिवर्तित है।`
+          : `आधिकारिक स्रोत "${lastA.title}" ने घटना की पुष्टि की। मात्रात्मक संभावना ${prevProb}% से बदलकर ${quant.probabilityPct}% (${deltaStr}) हो गई।`;
   }
 
   const isBaseline = extraDocs.length === 0;
@@ -409,11 +446,25 @@ function assembleAnalysis(params: {
   const forecastHistory =
     previousHistory.length > 0 ? [...previousHistory, forecast] : [forecast];
 
-  const defaultThesis = `Judge Synthesis for ${entity.displayName}: Weighing ${verifiedBull.length} verified Bull claim(s) against ${verifiedBear.length} verified Bear risk(s), the quantitative baseline estimates a ${quant.probabilityPct}% (±${quant.uncertaintyBandPct}%) probability of outperforming the benchmark over 4 weeks (${quant.calibrationStatus}). Disagreement between growth drivers and cost/volatility risks remains unresolved; educational research only.`;
-  const defaultThesisHi = `${entity.displayName} के लिए जज निष्कर्ष: ${verifiedBull.length} सत्यापित सकारात्मक दावों और ${verifiedBear.length} सत्यापित जोखिमों को तौलने के बाद, 4 सप्ताह में बेंचमार्क से बेहतर प्रदर्शन की संभावना ${quant.probabilityPct}% (±${quant.uncertaintyBandPct}%) है। यह केवल शैक्षणिक शोध है।`;
+  const rbiContextNote =
+    rbiDocs.length > 0
+      ? ` Verified RBI macro policy context (${rbiDocs[rbiDocs.length - 1].title}) is recorded, but issuer-specific rate-exposure evidence for ${entity.id} is insufficient to attribute a causal stock movement or alter forecast probability.`
+      : "";
+  const rbiContextNoteHi =
+    rbiDocs.length > 0
+      ? ` सत्यापित RBI मैक्रो नीति संदर्भ (${rbiDocs[rbiDocs.length - 1].title}) दर्ज किया गया है, लेकिन ${entity.id} के लिए कंपनी-विशिष्ट ब्याज-दर प्रभाव का पर्याप्त प्रमाण न होने से दिशात्मक प्रभाव या संभावना में बदलाव नहीं किया गया है।`
+      : "";
+
+  const defaultThesis = `Judge Synthesis for ${entity.displayName}: Weighing ${verifiedBull.length} verified Bull claim(s) against ${verifiedBear.length} verified Bear risk(s), the quantitative baseline estimates a ${quant.probabilityPct}% (±${quant.uncertaintyBandPct}%) probability of outperforming the benchmark over 4 weeks (${quant.calibrationStatus}).${rbiContextNote} Disagreement between growth drivers and cost/volatility risks remains unresolved; educational research only.`;
+  const defaultThesisHi = `${entity.displayName} के लिए जज निष्कर्ष: ${verifiedBull.length} सत्यापित सकारात्मक दावों और ${verifiedBear.length} सत्यापित जोखिमों को तौलने के बाद, 4 सप्ताह में बेंचमार्क से बेहतर प्रदर्शन की संभावना ${quant.probabilityPct}% (±${quant.uncertaintyBandPct}%) है।${rbiContextNoteHi} यह केवल शैक्षणिक शोध है।`;
 
   const defaultUnresolved = [
     ...dataSummary.contradictions,
+    ...(rbiDocs.length > 0
+      ? [
+          `Issuer-specific exposure limitation: how sensitive is ${entity.id}'s borrowing cost, margin, or demand to the verified RBI policy decision? Current evidence is insufficient to claim a causal company effect.`,
+        ]
+      : []),
     "Will near-term operating cost pressures ease faster than new capacity ramps?",
     "Are competitor capacity additions compressing pricing power in the next quarter?",
   ];
@@ -464,7 +515,7 @@ function assembleAnalysis(params: {
     brierSummary,
     rollingReplay,
     quarantinedCount: quarantinedIds.size,
-    verifiedClaimsCount: verifiedBull.length + verifiedBear.length,
+    verifiedClaimsCount: verifiedBull.length + verifiedBear.length + rbiClaims.length,
     unverifiedClaimsCount: unverifiedClaims.length,
   };
 }
