@@ -178,6 +178,26 @@ async function callMcpWithRetry<T>(params: {
     ? lastError
     : new Error("NSE MCP request timed out after " + DATA_POLICY.requestTimeoutMs + " ms.");
 }
+
+/**
+ * Shared single-tool MCP caller with read-only allowlist enforcement,
+ * bounded timeout, retry, size cap, and guaranteed transport cleanup.
+ */
+export async function callSingleAllowedMcpTool<T>(
+  endpointUrl: string,
+  toolName: string,
+  args: Record<string, unknown>
+): Promise<T> {
+  const allowlist = endpointUrl.includes("bhavcopy")
+    ? BHAVCOPY_ALLOWLIST
+    : CMMKT_ALLOWLIST;
+  const [result] = await callMcpWithRetry<T>({
+    endpointUrl,
+    allowlist,
+    calls: [{ name: toolName, arguments: args }],
+  });
+  return result;
+}
 function computeAnnualisedVolatilityPct(closes: number[]): number | null {
   if (closes.length < 3) return null;
   const logReturns: number[] = [];

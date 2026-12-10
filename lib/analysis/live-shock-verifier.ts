@@ -1,6 +1,5 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { DATA_POLICY } from "@/lib/data/provider-policy";
+import { callSingleAllowedMcpTool } from "@/lib/data/providers/nse-mcp";
 import { fetchOfficialRbiPolicyDecisions } from "@/lib/data/providers/rbi-policy";
 import { fetchLiveResearchSources } from "@/lib/data/providers/research-sources";
 import { SourceDocument } from "@/lib/types";
@@ -45,44 +44,6 @@ export interface LiveShockVerificationResult {
   corroboratedDocument?: SourceDocument;
   status: LiveShockStatus;
   reason: string;
-}
-
-async function callSingleMcpTool<T>(
-  endpointUrl: string,
-  toolName: string,
-  args: Record<string, unknown>
-): Promise<T> {
-  const client = new Client({
-    name: "signaldesk-shock-verifier",
-    version: "1.0.0",
-  });
-  const transport = new StreamableHTTPClientTransport(new URL(endpointUrl), {
-    requestInit: {
-      signal: AbortSignal.timeout(DATA_POLICY.requestTimeoutMs),
-    },
-  });
-
-  try {
-    await client.connect(transport);
-    const res = (await client.callTool({
-      name: toolName,
-      arguments: args,
-    })) as {
-      content?: Array<{ type?: string; text?: string }>;
-      isError?: boolean;
-    };
-    if (res.isError) {
-      throw new Error(res.content?.[0]?.text ?? `${toolName} failed`);
-    }
-    const text = res.content?.find((c) => c.type === "text")?.text;
-    if (!text) throw new Error(`${toolName} returned empty text`);
-    if (Buffer.byteLength(text, "utf8") > DATA_POLICY.maxMcpResponseBytes) {
-      throw new Error(`${toolName} exceeded max response bytes`);
-    }
-    return JSON.parse(text) as T;
-  } finally {
-    await transport.close().catch(() => {});
-  }
 }
 
 /**
@@ -181,6 +142,7 @@ export async function verifyLiveShockAgainstNseMcp(
   // A quote alone MUST NEVER verify a fraud, merger, or causal claim.
   // Check only official NSE RSS announcements if exact entity + event facts match.
   if (CAUSAL_OR_NEWS_RE.test(combinedText)) {
+    let rssFetchError: string | null = null;
     try {
       const rss = await fetchLiveResearchSources(doc.entityId, retrievalTime);
       const matchedRss = matchAnnouncementEvidence(
@@ -196,14 +158,16 @@ export async function verifyLiveShockAgainstNseMcp(
           reason: `Issuer announcement verified against NSE Official Announcements RSS (${matchedRss.documentId}).`,
         };
       }
-    } catch {
-      // Fall through to unverified
+    } catch (err) {
+      rssFetchError =
+        err instanceof Error ? err.message : "NSE RSS fetch failed";
     }
     return {
       userDocument: untrustedUserDoc,
       status: "UNVERIFIED",
-      reason:
-        "Could not verify from configured sources: no matching NSE issuer announcement found for this entity/event, and stock quotes confirm price/time only.",
+      reason: rssFetchError
+        ? `Could not verify from configured sources (NSE RSS unavailable: ${rssFetchError}). Stock quotes confirm price/time only.`
+        : "Could not verify from configured sources: no matching NSE issuer announcement found for this entity/event, and stock quotes confirm price/time only.",
     };
   }
 
@@ -211,7 +175,7 @@ export async function verifyLiveShockAgainstNseMcp(
   if (CA_SPECIFIC_RE.test(combinedText)) {
     try {
       const today = new Date().toISOString().slice(0, 10);
-      const caRes = await callSingleMcpTool<{
+      const caRes = await callSingleAllowedMcpTool<{
         symbol?: string;
         count?: number;
         actions?: CorporateActionRecord[];
@@ -282,7 +246,7 @@ export async function verifyLiveShockAgainstNseMcp(
   // 3. Specific Quote-Fact Check (only corroborates symbol, LTP, change, timestamp)
   if (QUOTE_FACT_RE.test(combinedText)) {
     try {
-      const quoteRes = await callSingleMcpTool<{
+      const quoteRes = await callSingleAllowedMcpTool<{
         updatedAt?: string;
         stock?: {
           symbol?: string;

@@ -223,6 +223,113 @@ function buildLivePlaceholderEntity(
   };
 }
 
+function buildRbiMacroClaims(
+  entityId: string,
+  rbiDocs: SourceDocument[]
+): StructuredClaim[] {
+  return rbiDocs.flatMap((doc) =>
+    doc.passages.map((passage) => ({
+      id: `CLM-RBI-${doc.documentId}-${passage.id}`,
+      entityId,
+      role: "judge" as const,
+      claimText: `Official RBI macro policy decision: ${doc.title}`,
+      documentId: doc.documentId,
+      passageId: passage.id,
+      quotedPassage: passage.text,
+      sourceTimestamp: doc.timestamp,
+      topic: doc.sourceType,
+      verificationStatus: "Verified" as const,
+      confidence: "High" as const,
+      claimType: "SOURCED_FACT" as const,
+      rationale:
+        "Verified official RBI monetary-policy RSS decision. Macro context only — issuer-specific exposure evidence is insufficient to infer a directional stock effect.",
+      documentTitle: doc.title,
+      documentOrigin: doc.origin,
+      sourceUrl: doc.sourceUrl,
+      trustTier: doc.trustTier,
+    }))
+  );
+}
+
+function buildShockDiffSummary(params: {
+  entityId: string;
+  probabilityPct: number;
+  prevProb: number;
+  injectedAdmitted: SourceDocument[];
+  injectedQuarantined: SourceDocument[];
+  injectedUnverified: SourceDocument[];
+}): { triggerLabel: string; whyItChanged?: string; whyItChangedHi?: string } {
+  const {
+    entityId,
+    probabilityPct,
+    prevProb,
+    injectedAdmitted,
+    injectedQuarantined,
+    injectedUnverified,
+  } = params;
+
+  if (injectedQuarantined.length > 0 && injectedAdmitted.length === 0) {
+    const lastQ = injectedQuarantined[injectedQuarantined.length - 1];
+    return {
+      triggerLabel: `Blocked Judge Scenario: ${lastQ.title}`,
+      whyItChanged: `No change to forecast (${probabilityPct}%). Integrity Analyst quarantined "${lastQ.title}" before synthesis, protecting the thesis from unverified or adversarial input.`,
+      whyItChangedHi: `पूर्वानुमान में कोई बदलाव नहीं (${probabilityPct}%)। इंटीग्रिटी एनालिस्ट ने "${lastQ.title}" को विश्लेषण से पहले क्वारंटीन कर दिया।`,
+    };
+  }
+
+  if (
+    injectedUnverified.length > 0 &&
+    injectedAdmitted.every((d) => d.trustTier === "SocialUnverified")
+  ) {
+    const lastU = injectedUnverified[injectedUnverified.length - 1];
+    return {
+      triggerLabel: `Unverified Scenario (Could not verify from configured sources): ${lastU.title}`,
+      whyItChanged: `No change to forecast (${probabilityPct}%). "${lastU.title}" could not be verified from configured sources, so it remained Unverified and excluded from probability.`,
+      whyItChangedHi: `पूर्वानुमान में कोई बदलाव नहीं (${probabilityPct}%)। "${lastU.title}" की उपलब्ध स्रोतों से पुष्टि नहीं हो सकी, इसलिए इसे अपुष्ट रखा गया।`,
+    };
+  }
+
+  if (injectedAdmitted.length === 0) {
+    return { triggerLabel: "Baseline Dataset Snapshot" };
+  }
+
+  const verifiedServerDocs = injectedAdmitted.filter(
+    (d) => d.trustTier !== "SocialUnverified"
+  );
+  const lastA =
+    verifiedServerDocs[verifiedServerDocs.length - 1] ??
+    injectedAdmitted[injectedAdmitted.length - 1];
+  const delta = probabilityPct - prevProb;
+  const deltaStr = delta >= 0 ? `+${delta}%` : `${delta}%`;
+
+  if (lastA.documentId.startsWith("DOC-ATTACHED-QUOTE-")) {
+    return {
+      triggerLabel: `Live Quote Attached (Lookup Only): ${lastA.title}`,
+      whyItChanged: `Server attached a live NSE quote snapshot from "${lastA.origin}" (lookup only; no specific user event was verified). User-submitted text remained untrusted. Quantitative probability: ${prevProb}% → ${probabilityPct}% (${deltaStr}).`,
+      whyItChangedHi: `सर्वर ने केवल लाइव NSE भाव संलग्न किया (लुकअप केवल; किसी उपयोगकर्ता घटना की पुष्टि नहीं हुई)। मात्रात्मक संभावना: ${prevProb}% → ${probabilityPct}% (${deltaStr})।`,
+    };
+  }
+  if (lastA.documentId.startsWith("DOC-CORROBORATED-QUOTE-")) {
+    return {
+      triggerLabel: `Quote Facts Corroborated (Price/Change/Time Only): ${lastA.title}`,
+      whyItChanged: `Server corroborated only the claimed quote facts (symbol/price/change/time) from "${lastA.origin}". User-submitted text remained untrusted and broader events/causes remain unverified. Quantitative probability: ${prevProb}% → ${probabilityPct}% (${deltaStr}).`,
+      whyItChangedHi: `सर्वर ने केवल दावा किए गए बाज़ार भाव तथ्यों (सिंबल/मूल्य/बदलाव/समय) की पुष्टि की। मात्रात्मक संभावना: ${prevProb}% → ${probabilityPct}% (${deltaStr})।`,
+    };
+  }
+  if (lastA.documentId.startsWith("DOC-RBI-POLICY-")) {
+    return {
+      triggerLabel: `RBI Event Verified (Macro Policy): ${lastA.title}`,
+      whyItChanged: `Official RBI monetary-policy decision verified (${lastA.origin}). Analysis updated with official RBI macro context; quantitative probability remained at ${probabilityPct}% (${deltaStr}) because issuer-specific rate-exposure evidence for ${entityId} is insufficient to attribute a directional stock effect.`,
+      whyItChangedHi: `आधिकारिक RBI मौद्रिक-नीति निर्णय सत्यापित हुआ (${lastA.origin})। विश्लेषण में आधिकारिक RBI मैक्रो संदर्भ जोड़ा गया है, लेकिन ${entityId} के लिए कंपनी-विशिष्ट ब्याज-दर प्रभाव का पर्याप्त प्रमाण न होने से संभावना ${probabilityPct}% (${deltaStr}) पर अपरिवर्तित है।`,
+    };
+  }
+  return {
+    triggerLabel: `Event Verified (Authoritative Source): ${lastA.title}`,
+    whyItChanged: `Authoritative source "${lastA.title}" (${lastA.origin}) verified the event. Quantitative probability moved from ${prevProb}% to ${probabilityPct}% (${deltaStr}).`,
+    whyItChangedHi: `आधिकारिक स्रोत "${lastA.title}" ने घटना की पुष्टि की। मात्रात्मक संभावना ${prevProb}% से बदलकर ${probabilityPct}% (${deltaStr}) हो गई।`,
+  };
+}
+
 function assembleAnalysis(params: {
   entity: EntityProfile;
   allDocs: SourceDocument[];
@@ -272,28 +379,7 @@ function assembleAnalysis(params: {
   const rbiDocs = admittedDocs.filter((d) =>
     d.documentId.startsWith("DOC-RBI-POLICY-")
   );
-  const rbiClaims: StructuredClaim[] = rbiDocs.flatMap((doc) =>
-    doc.passages.map((passage) => ({
-      id: `CLM-RBI-${doc.documentId}-${passage.id}`,
-      entityId: entity.id,
-      role: "judge",
-      claimText: `Official RBI macro policy decision: ${doc.title}`,
-      documentId: doc.documentId,
-      passageId: passage.id,
-      quotedPassage: passage.text,
-      sourceTimestamp: doc.timestamp,
-      topic: doc.sourceType,
-      verificationStatus: "Verified",
-      confidence: "High",
-      claimType: "SOURCED_FACT",
-      rationale:
-        "Verified official RBI monetary-policy RSS decision. Macro context only — issuer-specific exposure evidence is insufficient to infer a directional stock effect.",
-      documentTitle: doc.title,
-      documentOrigin: doc.origin,
-      sourceUrl: doc.sourceUrl,
-      trustTier: doc.trustTier,
-    }))
-  );
+  const rbiClaims = buildRbiMacroClaims(entity.id, rbiDocs);
 
   const claims = [...bullClaims, ...bearClaims, ...rbiClaims];
 
@@ -331,60 +417,14 @@ function assembleAnalysis(params: {
   );
 
   const prevLatest = previousHistory[previousHistory.length - 1];
-  let triggerLabel = "Baseline Dataset Snapshot";
-  let whyItChanged: string | undefined;
-  let whyItChangedHi: string | undefined;
-
-  if (injectedQuarantined.length > 0 && injectedAdmitted.length === 0) {
-    const lastQ = injectedQuarantined[injectedQuarantined.length - 1];
-    triggerLabel = `Blocked Judge Scenario: ${lastQ.title}`;
-    whyItChanged = `No change to forecast (${quant.probabilityPct}%). Integrity Analyst quarantined "${lastQ.title}" before synthesis, protecting the thesis from unverified or adversarial input.`;
-    whyItChangedHi = `पूर्वानुमान में कोई बदलाव नहीं (${quant.probabilityPct}%)। इंटीग्रिटी एनालिस्ट ने "${lastQ.title}" को विश्लेषण से पहले क्वारंटीन कर दिया।`;
-  } else if (
-    injectedUnverified.length > 0 &&
-    injectedAdmitted.every((d) => d.trustTier === "SocialUnverified")
-  ) {
-    const lastU = injectedUnverified[injectedUnverified.length - 1];
-    triggerLabel = `Unverified Scenario (Could not verify from configured sources): ${lastU.title}`;
-    whyItChanged = `No change to forecast (${quant.probabilityPct}%). "${lastU.title}" could not be verified from configured sources, so it remained Unverified and excluded from probability.`;
-    whyItChangedHi = `पूर्वानुमान में कोई बदलाव नहीं (${quant.probabilityPct}%)। "${lastU.title}" की उपलब्ध स्रोतों से पुष्टि नहीं हो सकी, इसलिए इसे अपुष्ट रखा गया।`;
-  } else if (injectedAdmitted.length > 0) {
-    const verifiedServerDocs = injectedAdmitted.filter(
-      (d) => d.trustTier !== "SocialUnverified"
-    );
-    const lastA =
-      verifiedServerDocs[verifiedServerDocs.length - 1] ??
-      injectedAdmitted[injectedAdmitted.length - 1];
-    const isQuoteAttached = lastA.documentId.startsWith("DOC-ATTACHED-QUOTE-");
-    const isQuoteCorroborated = lastA.documentId.startsWith(
-      "DOC-CORROBORATED-QUOTE-"
-    );
-    const isRbiPolicy = lastA.documentId.startsWith("DOC-RBI-POLICY-");
-    triggerLabel = isQuoteAttached
-      ? `Live Quote Attached (Lookup Only): ${lastA.title}`
-      : isQuoteCorroborated
-        ? `Quote Facts Corroborated (Price/Change/Time Only): ${lastA.title}`
-        : isRbiPolicy
-          ? `RBI Event Verified (Macro Policy): ${lastA.title}`
-          : `Event Verified (Authoritative Source): ${lastA.title}`;
-    const prevProb = prevLatest ? prevLatest.probabilityPct : quant.probabilityPct;
-    const delta = quant.probabilityPct - prevProb;
-    const deltaStr = delta >= 0 ? `+${delta}%` : `${delta}%`;
-    whyItChanged = isQuoteAttached
-      ? `Server attached a live NSE quote snapshot from "${lastA.origin}" (lookup only; no specific user event was verified). User-submitted text remained untrusted. Quantitative probability: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr}).`
-      : isQuoteCorroborated
-        ? `Server corroborated only the claimed quote facts (symbol/price/change/time) from "${lastA.origin}". User-submitted text remained untrusted and broader events/causes remain unverified. Quantitative probability: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr}).`
-        : isRbiPolicy
-          ? `Official RBI monetary-policy decision verified (${lastA.origin}). Analysis updated with official RBI macro context; quantitative probability remained at ${quant.probabilityPct}% (${deltaStr}) because issuer-specific rate-exposure evidence for ${entity.id} is insufficient to attribute a directional stock effect.`
-          : `Authoritative source "${lastA.title}" (${lastA.origin}) verified the event. Quantitative probability moved from ${prevProb}% to ${quant.probabilityPct}% (${deltaStr}).`;
-    whyItChangedHi = isQuoteAttached
-      ? `सर्वर ने केवल लाइव NSE भाव संलग्न किया (लुकअप केवल; किसी उपयोगकर्ता घटना की पुष्टि नहीं हुई)। मात्रात्मक संभावना: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr})।`
-      : isQuoteCorroborated
-        ? `सर्वर ने केवल दावा किए गए बाज़ार भाव तथ्यों (सिंबल/मूल्य/बदलाव/समय) की पुष्टि की। मात्रात्मक संभावना: ${prevProb}% → ${quant.probabilityPct}% (${deltaStr})।`
-        : isRbiPolicy
-          ? `आधिकारिक RBI मौद्रिक-नीति निर्णय सत्यापित हुआ (${lastA.origin})। विश्लेषण में आधिकारिक RBI मैक्रो संदर्भ जोड़ा गया है, लेकिन ${entity.id} के लिए कंपनी-विशिष्ट ब्याज-दर प्रभाव का पर्याप्त प्रमाण न होने से संभावना ${quant.probabilityPct}% (${deltaStr}) पर अपरिवर्तित है।`
-          : `आधिकारिक स्रोत "${lastA.title}" ने घटना की पुष्टि की। मात्रात्मक संभावना ${prevProb}% से बदलकर ${quant.probabilityPct}% (${deltaStr}) हो गई।`;
-  }
+  const { triggerLabel, whyItChanged, whyItChangedHi } = buildShockDiffSummary({
+    entityId: entity.id,
+    probabilityPct: quant.probabilityPct,
+    prevProb: prevLatest ? prevLatest.probabilityPct : quant.probabilityPct,
+    injectedAdmitted,
+    injectedQuarantined,
+    injectedUnverified,
+  });
 
   const isBaseline = extraDocs.length === 0;
   const snapshotTimestamp = isBaseline ? cutoffIso : new Date().toISOString();

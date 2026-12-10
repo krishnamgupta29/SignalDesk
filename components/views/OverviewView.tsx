@@ -143,7 +143,7 @@ export function OverviewView({
         {/* Market Snapshot */}
         <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3 lg:col-span-2">
           {isLoading && !marketRecord ? (
-            <div className="space-y-3 animate-pulse">
+            <div className="space-y-3 animate-pulse motion-reduce:animate-none">
               <div className="h-5 w-40 rounded bg-[#1B2230]" />
               <div className="h-32 w-full rounded bg-[#0E131D]" />
             </div>
@@ -284,7 +284,7 @@ export function OverviewView({
               </button>
             </>
           ) : isLoading ? (
-            <div className="space-y-3 animate-pulse py-4">
+            <div className="space-y-3 animate-pulse motion-reduce:animate-none py-4">
               <div className="h-4 w-28 rounded bg-[#1B2230]" />
               <div className="h-8 w-24 rounded bg-[#1B2230]" />
               <div className="h-20 w-full rounded bg-[#0E131D]" />
@@ -331,7 +331,7 @@ export function OverviewView({
               </div>
             </>
           ) : isLoading ? (
-            <div className="space-y-2 animate-pulse">
+            <div className="space-y-2 animate-pulse motion-reduce:animate-none">
               <div className="h-4 w-full rounded bg-[#1B2230]" />
               <div className="h-4 w-5/6 rounded bg-[#1B2230]" />
             </div>

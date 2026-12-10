@@ -1,3 +1,4 @@
+import { readResponseBounded, readXmlTag } from "@/lib/data/rss-utils";
 import { SourceCoverageItem, SourceDocument } from "@/lib/types";
 
 const NSE_ANNOUNCEMENTS_RSS =
@@ -44,71 +45,24 @@ const COMPANY_NAMES: Record<string, string[]> = {
   ADANIENT: ["adani enterprises limited"],
 };
 
-function decodeXml(value: string): string {
-  const withoutCdata = value.replace(/^\s*<!\[CDATA\[([\s\S]*)\]\]>\s*$/, "$1");
-  return withoutCdata
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) =>
-      String.fromCodePoint(Number.parseInt(hex, 16))
-    )
-    .replace(/&#(\d+);/g, (_m, decimal: string) =>
-      String.fromCodePoint(Number.parseInt(decimal, 10))
-    )
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&apos;|&#39;/gi, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function readTag(xml: string, tag: string): string {
-  const match = xml.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + "\\s*>", "i"));
-  return match ? decodeXml(match[1]) : "";
-}
-
 function parseFeed(xml: string): FeedCache {
   const items: AnnouncementItem[] = [];
   for (const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item\s*>/gi)) {
     const block = match[1];
-    const title = readTag(block, "title");
-    const link = readTag(block, "link");
-    const description = readTag(block, "description");
-    const pubDate = readTag(block, "pubDate");
+    const title = readXmlTag(block, "title");
+    const link = readXmlTag(block, "link");
+    const description = readXmlTag(block, "description");
+    const pubDate = readXmlTag(block, "pubDate");
     if (title && description && pubDate) items.push({ title, link, description, pubDate });
     if (items.length >= 3000) break;
   }
   return {
     expiresAt: Date.now() + CACHE_TTL_MS,
     items,
-    lastBuildDate: readTag(xml, "lastBuildDate") || null,
+    lastBuildDate: readXmlTag(xml, "lastBuildDate") || null,
   };
 }
 
-async function readResponseBounded(response: Response): Promise<string> {
-  const reader = response.body?.getReader();
-  if (!reader) throw new Error("NSE RSS response had no readable body.");
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const part = await reader.read();
-    if (part.done) break;
-    total += part.value.byteLength;
-    if (total > MAX_RSS_BYTES) {
-      await reader.cancel();
-      throw new Error("NSE RSS exceeded the 1 MB response cap.");
-    }
-    chunks.push(part.value);
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(bytes);
-}
 
 async function loadAnnouncementFeed(): Promise<FeedCache> {
   if (feedCache && Date.now() < feedCache.expiresAt) return feedCache;
@@ -126,7 +80,7 @@ async function loadAnnouncementFeed(): Promise<FeedCache> {
     if (!response.ok) throw new Error("NSE RSS returned HTTP " + response.status + ".");
     const declaredLength = Number(response.headers.get("content-length") ?? 0);
     if (declaredLength > MAX_RSS_BYTES) throw new Error("NSE RSS exceeded the 1 MB response cap.");
-    const xml = await readResponseBounded(response);
+    const xml = await readResponseBounded(response, MAX_RSS_BYTES, "NSE RSS");
     if (!/<rss\b/i.test(xml)) throw new Error("NSE response was not an RSS document.");
 
     const parsed = parseFeed(xml);

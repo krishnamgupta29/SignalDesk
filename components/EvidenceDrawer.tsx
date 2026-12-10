@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { X, FileText, Clock, ShieldCheck, AlertTriangle, ExternalLink } from "lucide-react";
 import { Language, StructuredClaim } from "@/lib/types";
 import { VerificationBadge } from "@/components/StatusBadge";
@@ -14,6 +14,26 @@ export function EvidenceDrawer({
   lang: Language;
   onClose: () => void;
 }) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!claim) return;
+    const prevFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      prevFocused?.focus();
+    };
+  }, [claim, onClose]);
+
   if (!claim) return null;
 
   return (
@@ -22,9 +42,6 @@ export function EvidenceDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Source Citation & Passage Inspector"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
-      }}
     >
       <div className="flex h-full w-full max-w-lg flex-col border-l border-[#1B2230] bg-[#121722] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#1B2230] px-5 py-4">
@@ -37,12 +54,13 @@ export function EvidenceDrawer({
             </h2>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-slate-400 hover:bg-[#1B2230] hover:text-white"
+            className="rounded-md p-1.5 text-slate-400 hover:bg-[#1B2230] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#60A5FA]"
             aria-label="Close evidence inspector"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -59,7 +77,7 @@ export function EvidenceDrawer({
 
           {claim.verificationStatus !== "Verified" && (
             <div className="rounded-lg border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-3 text-xs text-[#FBBF24] flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 {lang === "hi"
                   ? "यह दावा प्राथमिक स्रोत से सत्यापित नहीं है और संभावना गणना में शामिल नहीं है।"

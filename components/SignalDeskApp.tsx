@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Activity,
   BookOpen,
@@ -514,16 +515,22 @@ export function SignalDeskApp({
               onClick={() => setMobileNavOpen((o) => !o)}
               className="rounded-lg border border-[#1B2230] bg-[#121722] p-2 text-slate-300 lg:hidden"
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileNavOpen}
+              aria-controls="workspace-nav"
             >
               {mobileNavOpen ? (
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <Menu className="h-4 w-4" />
+                <Menu className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
-            <div className="flex items-center gap-2.5">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#60A5FA]"
+              title="Back to SignalDesk landing page"
+            >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#60A5FA]/40 bg-[#60A5FA]/15 text-[#60A5FA]">
-                <Activity className="h-4 w-4" />
+                <Activity className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -538,7 +545,7 @@ export function SignalDeskApp({
                   {copy.subTagline}
                 </div>
               </div>
-            </div>
+            </Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -550,6 +557,7 @@ export function SignalDeskApp({
             >
               <button
                 type="button"
+                aria-pressed={mode === "demo"}
                 onClick={() => {
                   setSelectedClaim(null);
                   setMode("demo");
@@ -564,6 +572,7 @@ export function SignalDeskApp({
               </button>
               <button
                 type="button"
+                aria-pressed={mode === "live"}
                 onClick={() => {
                   setSelectedClaim(null);
                   setMode("live");
@@ -650,8 +659,9 @@ export function SignalDeskApp({
               onClick={() => setLang((l) => (l === "en" ? "hi" : "en"))}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2230] bg-[#121722] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-[#60A5FA]/50"
               aria-label="Toggle English or Hindi language"
+              aria-pressed={lang === "hi"}
             >
-              <Languages className="h-3.5 w-3.5 text-[#60A5FA]" />
+              <Languages className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
               <span>{lang === "en" ? "EN / हिन्दी" : "हिन्दी / EN"}</span>
             </button>
           </div>
@@ -696,6 +706,7 @@ export function SignalDeskApp({
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
         {/* Left Navigation */}
         <aside
+          id="workspace-nav"
           className={`${
             mobileNavOpen ? "block" : "hidden"
           } w-full shrink-0 lg:block lg:w-56`}
@@ -711,6 +722,7 @@ export function SignalDeskApp({
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => {
                     setActiveTab(item.id);
                     setMobileNavOpen(false);
@@ -721,7 +733,7 @@ export function SignalDeskApp({
                       : "text-slate-300 hover:bg-[#1B2230]/60 hover:text-white border border-transparent"
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{copy.nav[item.id]}</span>
                 </button>
               );

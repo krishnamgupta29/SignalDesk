@@ -3,6 +3,7 @@ import {
   RbiPolicyDecision,
 } from "@/lib/analysis/live-shock-matchers";
 import { DATA_POLICY } from "@/lib/data/provider-policy";
+import { readResponseBounded, readXmlTag } from "@/lib/data/rss-utils";
 
 export interface RbiPolicyFetchResult {
   decisions: RbiPolicyDecision[];
@@ -11,41 +12,15 @@ export interface RbiPolicyFetchResult {
   error?: string;
 }
 
-function decodeHtmlEntities(s: string): string {
-  return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, " ");
-}
-
-function stripHtml(s: string): string {
-  return decodeHtmlEntities(s)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 export function parseRbiRssXml(xml: string): RbiPolicyDecision[] {
   const decisions: RbiPolicyDecision[] = [];
   const items = Array.from(xml.matchAll(/<item>([\s\S]*?)<\/item>/gi));
   for (const m of items) {
     const block = m[1];
-    const title = stripHtml(
-      (block.match(/<title>([\s\S]*?)<\/title>/i) ?? [])[1] ?? ""
-    );
-    const link = decodeHtmlEntities(
-      ((block.match(/<link>([\s\S]*?)<\/link>/i) ?? [])[1] ?? "").trim()
-    );
-    const pubDate = stripHtml(
-      (block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) ?? [])[1] ?? ""
-    );
-    const descriptionText = stripHtml(
-      (block.match(/<description>([\s\S]*?)<\/description>/i) ?? [])[1] ?? ""
-    );
+    const title = readXmlTag(block, "title");
+    const link = readXmlTag(block, "link");
+    const pubDate = readXmlTag(block, "pubDate");
+    const descriptionText = readXmlTag(block, "description");
 
     if (!title || !link || !pubDate) continue;
     const decision = parseRbiMonetaryPolicyDecision({
@@ -92,11 +67,11 @@ export async function fetchOfficialRbiPolicyDecisions(): Promise<RbiPolicyFetchR
           errors.push(`${url} returned HTTP ${res.status}`);
           return;
         }
-        const xml = await res.text();
-        if (Buffer.byteLength(xml, "utf8") > DATA_POLICY.maxMcpResponseBytes) {
-          errors.push(`${url} exceeded max response size`);
-          return;
-        }
+        const xml = await readResponseBounded(
+          res,
+          DATA_POLICY.maxMcpResponseBytes,
+          "RBI RSS"
+        );
         decisions.push(...parseRbiRssXml(xml));
       } catch (err) {
         errors.push(

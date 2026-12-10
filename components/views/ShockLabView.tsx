@@ -318,7 +318,7 @@ export function ShockLabView({
             className="inline-flex items-center gap-2 rounded-lg bg-[#60A5FA] px-4 py-2 text-xs font-semibold text-[#0B0E14] hover:bg-[#60A5FA]/90 disabled:opacity-50"
           >
             {isRunning ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
             ) : (
               <Play className="h-3.5 w-3.5" />
             )}

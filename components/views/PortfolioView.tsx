@@ -58,7 +58,7 @@ export function PortfolioView({
 
   if (isLoading && !portfolio) {
     return (
-      <div className="space-y-4 animate-pulse">
+      <div className="space-y-4 animate-pulse motion-reduce:animate-none">
         <div className="h-20 rounded-xl border border-[#1B2230] bg-[#121722]" />
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="h-24 rounded-xl border border-[#1B2230] bg-[#121722]" />

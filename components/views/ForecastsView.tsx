@@ -19,7 +19,7 @@ export function ForecastsView({
 }) {
   if (isLoading && !analysis) {
     return (
-      <div className="space-y-4 animate-pulse">
+      <div className="space-y-4 animate-pulse motion-reduce:animate-none">
         <div className="h-48 rounded-xl border border-[#1B2230] bg-[#121722]" />
         <div className="h-32 rounded-xl border border-[#1B2230] bg-[#121722]" />
       </div>
