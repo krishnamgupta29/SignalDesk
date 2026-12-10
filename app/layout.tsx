@@ -5,6 +5,7 @@ import {
   Instrument_Serif,
   IBM_Plex_Sans,
   IBM_Plex_Mono,
+  Syne,
 } from "next/font/google";
 import "./globals.css";
 
@@ -37,6 +38,12 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
 });
 
+const syne = Syne({
+  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["latin"],
+  variable: "--font-syne",
+});
+
 export const metadata: Metadata = {
   title: "SignalDesk — Evidence first. Uncertainty visible.",
   description:
@@ -51,7 +58,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full dark`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} ${syne.variable} h-full dark`}
     >
       <body className="min-h-full bg-[#07090C] text-[#F2EBDD] font-sans antialiased selection:bg-[#FFB020]/30 selection:text-[#F2EBDD]">
         {children}

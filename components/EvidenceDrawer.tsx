@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { X, FileText, Clock, ShieldCheck, AlertTriangle, ExternalLink } from "lucide-react";
 import { Language, StructuredClaim } from "@/lib/types";
+import { toPlainLabel } from "@/lib/i18n";
 import { VerificationBadge } from "@/components/StatusBadge";
 
 export function EvidenceDrawer({
@@ -142,7 +143,7 @@ export function EvidenceDrawer({
               <span className="text-[#F2EBDD]/60">Trust Tier</span>
               <span className="inline-flex items-center gap-1">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#6EE7D8]" aria-hidden="true" />
-                {claim.trustTier ?? "Primary"}
+                {toPlainLabel(claim.trustTier ?? "Primary", lang)}
               </span>
               <span className="text-[#F2EBDD]/60">Topic</span>
               <span>{claim.topic}</span>
