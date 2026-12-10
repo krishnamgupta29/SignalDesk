@@ -1,6 +1,6 @@
 import React from "react";
+import dynamic from "next/dynamic";
 import { LeftSideRail } from "@/components/landing/LeftSideRail";
-import { ScrollHero } from "@/components/landing/ScrollHero";
 import {
   CursorGlow,
   KineticBand,
@@ -11,6 +11,11 @@ import { MarqueeTicker } from "@/components/landing/RevealHeadline";
 import { EvidenceTrailSection } from "@/components/landing/EvidenceTrailSection";
 import { ShockAndPortfolioSection } from "@/components/landing/ShockAndPortfolioSection";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+
+const ScrollHero = dynamic(
+  () => import("@/components/landing/ScrollHero").then((m) => ({ default: m.ScrollHero })),
+  { ssr: false }
+);
 
 export default function Home() {
   return (
