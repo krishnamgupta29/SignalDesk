@@ -30,6 +30,10 @@ export interface QuantitativeForecastOutput {
   };
 }
 
+/**
+ * Detects a suspected split/bonus or extreme price discontinuity (>35% single bar).
+ * Returns true when found; callers should withhold or flag metrics.
+ */
 export function detectUnadjustedSplitOrBonusJump(
   bars: PricePoint[]
 ): boolean {

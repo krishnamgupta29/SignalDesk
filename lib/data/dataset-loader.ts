@@ -52,6 +52,7 @@ function buildDisabledProviderRecord(
   };
 }
 
+/** Returns dataset mode, cutoff, and policy metadata for diagnostics. */
 export function getDatasetMetadata() {
   return {
     mode: DATASET_MODE,
@@ -64,10 +65,12 @@ export function getDatasetMetadata() {
   };
 }
 
+/** Returns all synthetic demo entity profiles. */
 export function getEntities(): EntityProfile[] {
   return SYNTHETIC_ENTITIES;
 }
 
+/** Returns the entity profile for a given id, or undefined if not found. */
 export function getEntityById(entityId: string): EntityProfile | undefined {
   return SYNTHETIC_ENTITIES.find((e) => e.id === entityId);
 }
@@ -87,6 +90,7 @@ export function isAfterCutoff(
   return docTime > cutoffTime;
 }
 
+/** Returns true if the given timestamp is a syntactically valid ISO date string. */
 export function isValidIsoTimestamp(timestampIso: string): boolean {
   if (typeof timestampIso !== "string" || timestampIso.trim().length < 10) {
     return false;
@@ -95,6 +99,7 @@ export function isValidIsoTimestamp(timestampIso: string): boolean {
   return !Number.isNaN(parsed);
 }
 
+/** Returns all base + injected documents for an entity, sorted newest-first. */
 export function getDocumentsForEntity(
   entityId: string,
   extraDocs: SourceDocument[] = []
@@ -106,6 +111,7 @@ export function getDocumentsForEntity(
   );
 }
 
+/** Looks up a passage by documentId + passageId within a doc list. Returns found/text/timestamp. */
 export function resolvePassage(
   docs: SourceDocument[],
   documentId: string,
@@ -136,6 +142,7 @@ export function resolvePassageForEntity(
   return { found: true, text: passage.text, timestamp: doc.timestamp };
 }
 
+/** Returns the sealed demo outcome samples for calibration display. */
 export function getSealedOutcomesForDemo(): SealedOutcomeSample[] {
   return SYNTHETIC_SEALED_OUTCOMES;
 }
