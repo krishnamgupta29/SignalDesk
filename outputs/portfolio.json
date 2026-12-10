@@ -1,0 +1,184 @@
+{
+  "generatedAt": "2026-12-10T07:05:45.637Z",
+  "dataMode": "live",
+  "dataSourceEndpoints": {
+    "nseMcpCmmkt": "https://mcp.nseindia.in/cmmkt/mcp",
+    "nseMcpBhavcopy": "https://mcp.nseindia.in/bhavcopy/cm/mcp",
+    "nseAnnouncementsRss": "https://archives.nseindia.com/content/RSS/Online_announcements.xml",
+    "rbiPressReleasesRss": "https://www.rbi.org.in/pressreleases_rss.xml",
+    "rbiNotificationsRss": "https://www.rbi.org.in/notifications_rss.xml"
+  },
+  "runtimeMode": "LOCAL_DETERMINISTIC",
+  "horizon": "20 trading sessions",
+  "disclaimer": "Educational research tool only — not investment advice. Paper portfolio only (no real money, no brokerage execution, no promised returns).",
+  "portfolio": {
+    "portfolioMode": "LIVE_PROVIDER",
+    "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+    "paperCapitalInr": 100000,
+    "policy": {
+      "maxSinglePositionPct": 20,
+      "maxSectorExposurePct": 35,
+      "maxDrawdownLimitPct": 12,
+      "riskFreeRateAnnualPct": 6.5,
+      "isEducationalDefault": true
+    },
+    "positions": [
+      {
+        "entityId": "RELIANCE",
+        "displayName": "RELIANCE (NSE)",
+        "sector": "Energy & Telecom",
+        "allocationPct": 2.19,
+        "paperValueInr": 2190,
+        "unrealizedPnlPct": 4,
+        "betaEstimate": 1.12
+      },
+      {
+        "entityId": "TCS",
+        "displayName": "TCS (NSE)",
+        "sector": "Information Technology",
+        "allocationPct": 11.54,
+        "paperValueInr": 11540,
+        "unrealizedPnlPct": 22.18,
+        "betaEstimate": 0.58
+      },
+      {
+        "entityId": "INFY",
+        "displayName": "INFY (NSE)",
+        "sector": "Information Technology",
+        "allocationPct": 9.89,
+        "paperValueInr": 9890,
+        "unrealizedPnlPct": 20.87,
+        "betaEstimate": 0.61
+      },
+      {
+        "entityId": "HDFCBANK",
+        "displayName": "HDFCBANK (NSE)",
+        "sector": "Financial Services",
+        "allocationPct": 17.12,
+        "paperValueInr": 17120,
+        "unrealizedPnlPct": 24.89,
+        "betaEstimate": 1.16
+      },
+      {
+        "entityId": "ICICIBANK",
+        "displayName": "ICICIBANK (NSE)",
+        "sector": "Financial Services",
+        "allocationPct": 10.31,
+        "paperValueInr": 10310,
+        "unrealizedPnlPct": 20.28,
+        "betaEstimate": 1.26
+      },
+      {
+        "entityId": "ITC",
+        "displayName": "ITC (NSE)",
+        "sector": "Consumer Staples",
+        "allocationPct": 14.68,
+        "paperValueInr": 14680,
+        "unrealizedPnlPct": 15.89,
+        "betaEstimate": 0.95
+      },
+      {
+        "entityId": "SUNPHARMA",
+        "displayName": "SUNPHARMA (NSE)",
+        "sector": "Healthcare",
+        "allocationPct": 6.56,
+        "paperValueInr": 6560,
+        "unrealizedPnlPct": 4.09,
+        "betaEstimate": 0.77
+      },
+      {
+        "entityId": "LT",
+        "displayName": "LT (NSE)",
+        "sector": "Industrials",
+        "allocationPct": 7.71,
+        "paperValueInr": 7710,
+        "unrealizedPnlPct": 4.61,
+        "betaEstimate": 0.95
+      }
+    ],
+    "cashPct": 20,
+    "cashInr": 20000,
+    "sectorExposures": [
+      {
+        "sector": "Energy & Telecom",
+        "pct": 2.19,
+        "breachesCap": false
+      },
+      {
+        "sector": "Information Technology",
+        "pct": 21.43,
+        "breachesCap": false
+      },
+      {
+        "sector": "Financial Services",
+        "pct": 27.43,
+        "breachesCap": false
+      },
+      {
+        "sector": "Consumer Staples",
+        "pct": 14.68,
+        "breachesCap": false
+      },
+      {
+        "sector": "Healthcare",
+        "pct": 6.56,
+        "breachesCap": false
+      },
+      {
+        "sector": "Industrials",
+        "pct": 7.71,
+        "breachesCap": false
+      }
+    ],
+    "stressScenarios": [
+      {
+        "id": "STRESS-LIVE-BENCH-15",
+        "name": "Broad Market -15% Correction (Illustrative)",
+        "nameHi": "बाज़ार में -15% की गिरावट (उदाहरणात्मक)",
+        "description": "Applies -15% market shock scaled by portfolio weighted beta (0.74); 20% cash cushions drawdown.",
+        "estimatedPortfolioImpactPct": -11.15,
+        "estimatedDrawdownPct": 11.15,
+        "breachesDrawdownLimit": false,
+        "formulaNote": "Impact = -15% × Portfolio Beta (0.74)"
+      },
+      {
+        "id": "STRESS-LIVE-ENTITY-25",
+        "name": "Selected-Symbol -25% Shock (RELIANCE)",
+        "nameHi": "चयनित शेयर में -25% झटका (RELIANCE)",
+        "description": "Tests single-stock concentration if RELIANCE drops 25% while other holdings and 20% cash hold.",
+        "estimatedPortfolioImpactPct": -0.55,
+        "estimatedDrawdownPct": 0.55,
+        "breachesDrawdownLimit": false,
+        "formulaNote": "Impact = -25% × Position Weight (2.19%)"
+      },
+      {
+        "id": "STRESS-LIVE-TAIL-25",
+        "name": "Severe -25% Market Drawdown (Tail Stress)",
+        "nameHi": "गंभीर -25% बाज़ार गिरावट (टेल स्ट्रेस)",
+        "description": "Checks whether the 12% paper drawdown guardrail would be breached in a severe selloff.",
+        "estimatedPortfolioImpactPct": -18.59,
+        "estimatedDrawdownPct": 18.59,
+        "breachesDrawdownLimit": true,
+        "formulaNote": "Impact = -25% × Portfolio Beta (0.74)"
+      }
+    ],
+    "rebalanceNotes": [],
+    "measuredSeriesMetrics": {
+      "available": true,
+      "periodsCount": 59,
+      "portfolioReturnPct": 14.53,
+      "benchmarkReturnPct": 10.59,
+      "annualisedVolatilityPct": 13.8,
+      "sharpeRatio": 3.8,
+      "maxDrawdownPct": 3.35,
+      "riskFreeRateAnnualPct": 6.5,
+      "formulaNote": "Sharpe = (Ann. Return 58.96% - Rf 6.5%) / Ann. Vol 13.80% across 59 dated periods."
+    },
+    "assumptions": [
+      "Multi-stock live paper portfolio across 8 NSE symbols (NSE Official MCP (Bhavcopy EOD + CM Market Delayed), DELAYED_1_3M) + 20% cash.",
+      "Weights allocated by quantitative forecast edge / inverse 30D volatility, then capped at 20% single position, 35% sector, and 12% drawdown guardrail.",
+      "Sharpe and max drawdown computed from 59 aligned dated EOD bars vs ^NSEI (Rf=6.5%).",
+      "Paper portfolio only (₹1,00,000 virtual capital). Education only; not investment advice."
+    ]
+  }
+}

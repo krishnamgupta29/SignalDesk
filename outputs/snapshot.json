@@ -1,0 +1,2786 @@
+{
+  "generatedAt": "2026-12-10T07:05:45.637Z",
+  "dataMode": "live",
+  "dataSourceEndpoints": {
+    "nseMcpCmmkt": "https://mcp.nseindia.in/cmmkt/mcp",
+    "nseMcpBhavcopy": "https://mcp.nseindia.in/bhavcopy/cm/mcp",
+    "nseAnnouncementsRss": "https://archives.nseindia.com/content/RSS/Online_announcements.xml",
+    "rbiPressReleasesRss": "https://www.rbi.org.in/pressreleases_rss.xml",
+    "rbiNotificationsRss": "https://www.rbi.org.in/notifications_rss.xml"
+  },
+  "runtimeMode": "LOCAL_DETERMINISTIC",
+  "horizon": "20 trading sessions",
+  "disclaimer": "Educational research tool only — not investment advice. Paper portfolio only (no real money, no brokerage execution, no promised returns).",
+  "markets": {
+    "RELIANCE": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "RELIANCE",
+      "symbol": "RELIANCE",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:RELIANCE (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:26.616663363Z",
+      "retrievalTimestamp": "2026-12-10T07:05:45.643Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "No corporate actions reported by NSE get_corporate_actions (2026-09-10 to 2026-12-09); historical prices remain unadjusted.",
+      "lastPrice": 1301,
+      "priceChangePct": 4,
+      "volatility30dPct": 36.6,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 1274,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 1257.5,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 1235.3,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 1240,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 1243.9,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 1226.4,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 1247.4,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 1240.4,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 1248,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 1219.2,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 1226,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 1197.6,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 1182,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 1187,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 1167.7,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 1186.4,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 1218,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 1207.7,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 1178,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 1170.3,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 1158.9,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 1166.7,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 1174.6,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 1215,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 1211.2,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 1202,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 1209,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 1184.5,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 1190,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 1201.8,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 1196.2,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 1158,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 1167.4,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 1164.9,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 1300,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 1307.9,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 1311,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 1313.4,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 1320,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 1324.4,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 1335.4,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 1339.7,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 1339.7,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 1344.8,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 1367,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 1363,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 1375.6,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 1377.5,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 1351,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 1373.9,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 1396.2,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 1382.6,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 1383.4,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 1369.1,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 1349.1,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 1335.7,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 1341.6,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 1339,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 1327.1,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 1324.9,
+          "benchmark": 110.59
+        }
+      ]
+    },
+    "TCS": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "TCS",
+      "symbol": "TCS",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:TCS (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:26.616663363Z",
+      "retrievalTimestamp": "2026-12-10T07:05:47.461Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "NSE Bhavcopy get_corporate_actions reported 1 corporate action(s) between 2026-09-10 and 2026-12-09; raw prices are unadjusted.",
+      "lastPrice": 2689.3,
+      "priceChangePct": 22.18,
+      "volatility30dPct": 32.17,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 2204.1,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 2200.8,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 2251,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 2188.8,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 2190,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 2105,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 2128.7,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 2105,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 2089.6,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 2087,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 2082,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 2070.7,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 2032.4,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 2050.6,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 2075,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 2114.4,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 2100,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 2080.3,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 2076,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 2156,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 2125,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 2269.3,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 2304.9,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 2350,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 2465,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 2460.9,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 2529,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 2506.9,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 2530,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 2535,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 2496.9,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 2460,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 2478,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 2502.6,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 2501.7,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 2499.1,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 2436,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 2495.7,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 2498.5,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 2475.4,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 2472.1,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 2442.4,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 2407.5,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 2405,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 2406.6,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 2379.5,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 2342.7,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 2376.2,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 2460,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 2517.3,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 2640.3,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 2572.5,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 2600.2,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 2625.1,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 2522.3,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 2500,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 2546,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 2664.6,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 2667.1,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 2693,
+          "benchmark": 110.59
+        }
+      ]
+    },
+    "INFY": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "INFY",
+      "symbol": "INFY",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:INFY (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:28.296099304Z",
+      "retrievalTimestamp": "2026-12-10T07:05:48.070Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "NSE Bhavcopy get_corporate_actions reported 1 corporate action(s) between 2026-09-10 and 2026-12-09; raw prices are unadjusted.",
+      "lastPrice": 1232.4,
+      "priceChangePct": 20.87,
+      "volatility30dPct": 34.49,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 1036.5,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 1037.7,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 1077,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 1060,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 1058.6,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 1051.4,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 1038.5,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 1029.4,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 1020.5,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 1014.5,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 1000.2,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 1003.2,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 1015.4,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 994.1,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 1035,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 1020.5,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 1013.85,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 992,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 997,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 1023.4,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 1020,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 1062.1,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 1088,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 1110,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 1161.2,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 1130.7,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 1168,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 1153.35,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 1153.8,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 1166,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 1163,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 1123.15,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 1146.5,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 1185,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 1161,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 1148.1,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 1128.2,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 1167.4,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 1181.4,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 1154.1,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 1155,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 1151.2,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 1141.5,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 1145.1,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 1130,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 1108.8,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 1091.9,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 1098,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 1103.4,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 1130,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 1183,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 1151.3,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 1184.4,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 1176.7,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 1156,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 1151.8,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 1171.3,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 1221.9,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 1228.9,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 1252.8,
+          "benchmark": 110.59
+        }
+      ]
+    },
+    "HDFCBANK": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "HDFCBANK",
+      "symbol": "HDFCBANK",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:HDFCBANK (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:26.616663363Z",
+      "retrievalTimestamp": "2026-12-10T07:05:48.512Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "No corporate actions reported by NSE get_corporate_actions (2026-09-10 to 2026-12-09); historical prices remain unadjusted.",
+      "lastPrice": 860.75,
+      "priceChangePct": 24.89,
+      "volatility30dPct": 25.78,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 693.8,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 708.25,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 716.55,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 721.5,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 713,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 731,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 739.5,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 738.6,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 737.25,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 728.9,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 735.6,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 719.05,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 722.7,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 708.7,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 721.2,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 704.8,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 711.45,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 702.75,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 692.25,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 707.25,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 704.9,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 714,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 710.7,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 726.85,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 728.85,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 712,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 706.95,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 694.05,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 692.8,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 688.05,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 680.2,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 685.3,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 683.3,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 692.8,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 700,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 725.5,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 736.7,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 760,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 788.25,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 798.15,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 806.6,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 812.3,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 804,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 816.5,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 814.95,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 808.15,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 821.8,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 846,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 817.8,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 846.2,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 862,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 857.25,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 874.3,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 868.05,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 858.15,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 862,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 862.1,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 869,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 870.9,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 866.5,
+          "benchmark": 110.59
+        }
+      ]
+    },
+    "ICICIBANK": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "ICICIBANK",
+      "symbol": "ICICIBANK",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:ICICIBANK (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:28.296099304Z",
+      "retrievalTimestamp": "2026-12-10T07:05:48.909Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "No corporate actions reported by NSE get_corporate_actions (2026-09-10 to 2026-12-09); historical prices remain unadjusted.",
+      "lastPrice": 1666,
+      "priceChangePct": 20.28,
+      "volatility30dPct": 33.08,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 1384.5,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 1379.3,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 1350.4,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 1358.8,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 1347.6,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 1338.9,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 1345,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 1339.6,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 1340,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 1334.5,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 1326.8,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 1302,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 1292.2,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 1321.7,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 1310.6,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 1332,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 1342.8,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 1357.5,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 1349,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 1355,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 1340,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 1360.2,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 1338.6,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 1389.4,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 1397,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 1381,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 1385,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 1398.5,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 1394.2,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 1403,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 1386.9,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 1377.6,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 1386.6,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 1398,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 1387.4,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 1424.5,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 1424.1,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 1500,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 1571.2,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 1589,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 1571.6,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 1590,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 1583.6,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 1585,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 1598.7,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 1601.3,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 1608.9,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 1640,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 1585.5,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 1640,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 1611,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 1593.4,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 1685.1,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 1646,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 1650,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 1643,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 1663,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 1652.2,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 1666.5,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 1665.3,
+          "benchmark": 110.59
+        }
+      ]
+    },
+    "ITC": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "ITC",
+      "symbol": "ITC",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:ITC (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:28.296099304Z",
+      "retrievalTimestamp": "2026-12-10T07:05:49.274Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "No corporate actions reported by NSE get_corporate_actions (2026-09-10 to 2026-12-09); historical prices remain unadjusted.",
+      "lastPrice": 301.65,
+      "priceChangePct": 15.89,
+      "volatility30dPct": 22.55,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 259.3,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 259.85,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 258,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 264.15,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 266.2,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 262.3,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 267,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 265.8,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 270.15,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 268,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 269,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 265.2,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 265.1,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 262.75,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 255.9,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 268.9,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 266.7,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 265.7,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 255,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 266,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 257.9,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 261,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 261.5,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 263.9,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 263.5,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 260.8,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 262,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 258.9,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 257.9,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 260.5,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 260,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 259.5,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 265,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 265.6,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 266.4,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 273.9,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 280,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 278.85,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 283.15,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 278.8,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 285,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 284.05,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 285,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 295.1,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 293.3,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 296.6,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 301,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 299.1,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 301,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 309.25,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 307,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 304.7,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 310.55,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 308.25,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 303.5,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 299,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 302.15,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 304.5,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 301.8,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 300.5,
+          "benchmark": 110.59
+        }
+      ]
+    },
+    "SUNPHARMA": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "SUNPHARMA",
+      "symbol": "SUNPHARMA",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:SUNPHARMA (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:26.616663363Z",
+      "retrievalTimestamp": "2026-12-10T07:05:49.630Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "No corporate actions reported by NSE get_corporate_actions (2026-09-10 to 2026-12-09); historical prices remain unadjusted.",
+      "lastPrice": 1930,
+      "priceChangePct": 4.09,
+      "volatility30dPct": 22.95,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 1861,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 1840,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 1835,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 1853.5,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 1867.3,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 1837.3,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 1868.9,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 1846.4,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 1865,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 1849.9,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 1852.2,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 1838,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 1865,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 1816.6,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 1801,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 1779.7,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 1804.1,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 1781,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 1759.8,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 1760,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 1760,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 1770.7,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 1746.4,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 1764,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 1758.8,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 1743,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 1745.1,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 1758,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 1748,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 1740,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 1751.2,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 1757.5,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 1761,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 1777.7,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 1770,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 1769.9,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 1773.4,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 1829,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 1860,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 1904.5,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 1902.3,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 1885,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 1880,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 1867.5,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 1870,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 1871.5,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 1900,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 1884.9,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 1860,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 1901,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 1915.7,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 1899.9,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 1970,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 1913.4,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 1895.5,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 1900.5,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 1872.4,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 1915,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 1920,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 1937.1,
+          "benchmark": 110.59
+        }
+      ]
+    },
+    "LT": {
+      "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+      "providerStatus": "OK",
+      "mode": "LIVE_PROVIDER",
+      "entityId": "LT",
+      "symbol": "LT",
+      "sourceUrl": "https://mcp.nseindia.in/cmmkt/mcp | https://mcp.nseindia.in/bhavcopy/cm/mcp",
+      "sourceIdentifier": "nse-mcp:LT (cm_get_stock_quote + get_stock_history)",
+      "dataTimestamp": "2026-12-10T07:05:26.616663363Z",
+      "retrievalTimestamp": "2026-12-10T07:05:50.118Z",
+      "exchange": "NSE",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "units": "INR_PER_SHARE",
+      "dataDelayStatus": "DELAYED_1_3M",
+      "freshnessDetail": "CM Market Quote: Delayed (NSE states ~1–3 min, ts: 2026-12-10 12:35:26) · Bhavcopy History: EOD (2026-12-09)",
+      "isStale": false,
+      "corporateActionAdjusted": false,
+      "corporateActionNote": "No corporate actions reported by NSE get_corporate_actions (2026-09-10 to 2026-12-09); historical prices remain unadjusted.",
+      "lastPrice": 4130.5,
+      "priceChangePct": 4.61,
+      "volatility30dPct": 20.82,
+      "priceSeries": [
+        {
+          "date": "2026-09-10",
+          "close": 3955,
+          "benchmark": 100
+        },
+        {
+          "date": "2026-09-11",
+          "close": 3930.7,
+          "benchmark": 99.66
+        },
+        {
+          "date": "2026-09-15",
+          "close": 3850.7,
+          "benchmark": 98.47
+        },
+        {
+          "date": "2026-09-16",
+          "close": 3807.7,
+          "benchmark": 98.89
+        },
+        {
+          "date": "2026-09-17",
+          "close": 3836.2,
+          "benchmark": 99.12
+        },
+        {
+          "date": "2026-09-18",
+          "close": 3885,
+          "benchmark": 99.44
+        },
+        {
+          "date": "2026-09-21",
+          "close": 3904.8,
+          "benchmark": 99.73
+        },
+        {
+          "date": "2026-09-22",
+          "close": 3866.4,
+          "benchmark": 99.37
+        },
+        {
+          "date": "2026-09-23",
+          "close": 3929.9,
+          "benchmark": 99.87
+        },
+        {
+          "date": "2026-09-24",
+          "close": 3858.4,
+          "benchmark": 98.23
+        },
+        {
+          "date": "2026-09-25",
+          "close": 3876.2,
+          "benchmark": 98.56
+        },
+        {
+          "date": "2026-09-28",
+          "close": 3766.4,
+          "benchmark": 97.03
+        },
+        {
+          "date": "2026-09-29",
+          "close": 3749.1,
+          "benchmark": 96.76
+        },
+        {
+          "date": "2026-09-30",
+          "close": 3760,
+          "benchmark": 96.35
+        },
+        {
+          "date": "2026-10-01",
+          "close": 3693.4,
+          "benchmark": 95.5
+        },
+        {
+          "date": "2026-10-05",
+          "close": 3750,
+          "benchmark": 96.07
+        },
+        {
+          "date": "2026-10-06",
+          "close": 3770,
+          "benchmark": 97.01
+        },
+        {
+          "date": "2026-10-07",
+          "close": 3701.5,
+          "benchmark": 96.27
+        },
+        {
+          "date": "2026-10-08",
+          "close": 3625.1,
+          "benchmark": 94.69
+        },
+        {
+          "date": "2026-10-09",
+          "close": 3703.3,
+          "benchmark": 95.92
+        },
+        {
+          "date": "2026-10-12",
+          "close": 3627.5,
+          "benchmark": 95.25
+        },
+        {
+          "date": "2026-10-13",
+          "close": 3675,
+          "benchmark": 96.78
+        },
+        {
+          "date": "2026-10-14",
+          "close": 3642,
+          "benchmark": 96.36
+        },
+        {
+          "date": "2026-10-15",
+          "close": 3632,
+          "benchmark": 97.95
+        },
+        {
+          "date": "2026-10-16",
+          "close": 3627.1,
+          "benchmark": 98.59
+        },
+        {
+          "date": "2026-10-19",
+          "close": 3661.9,
+          "benchmark": 97.49
+        },
+        {
+          "date": "2026-10-21",
+          "close": 3636,
+          "benchmark": 97.16
+        },
+        {
+          "date": "2026-10-22",
+          "close": 3638.3,
+          "benchmark": 96.63
+        },
+        {
+          "date": "2026-10-23",
+          "close": 3647,
+          "benchmark": 96.26
+        },
+        {
+          "date": "2026-10-26",
+          "close": 3680,
+          "benchmark": 96.91
+        },
+        {
+          "date": "2026-10-27",
+          "close": 3665.1,
+          "benchmark": 96.9
+        },
+        {
+          "date": "2026-10-28",
+          "close": 3801.3,
+          "benchmark": 96.68
+        },
+        {
+          "date": "2026-10-29",
+          "close": 3837.1,
+          "benchmark": 97.7
+        },
+        {
+          "date": "2026-10-30",
+          "close": 3871.7,
+          "benchmark": 98.19
+        },
+        {
+          "date": "2026-11-02",
+          "close": 3939.9,
+          "benchmark": 99.84
+        },
+        {
+          "date": "2026-11-03",
+          "close": 3948.2,
+          "benchmark": 101.42
+        },
+        {
+          "date": "2026-11-04",
+          "close": 3944.4,
+          "benchmark": 102.06
+        },
+        {
+          "date": "2026-11-05",
+          "close": 4050,
+          "benchmark": 104.51
+        },
+        {
+          "date": "2026-11-06",
+          "close": 4117.7,
+          "benchmark": 106.61
+        },
+        {
+          "date": "2026-11-09",
+          "close": 4185,
+          "benchmark": 106.67
+        },
+        {
+          "date": "2026-11-11",
+          "close": 4212,
+          "benchmark": 107.57
+        },
+        {
+          "date": "2026-11-12",
+          "close": 4159.2,
+          "benchmark": 107.76
+        },
+        {
+          "date": "2026-11-13",
+          "close": 4143.8,
+          "benchmark": 107.1
+        },
+        {
+          "date": "2026-11-16",
+          "close": 4140,
+          "benchmark": 107.72
+        },
+        {
+          "date": "2026-11-17",
+          "close": 4155.5,
+          "benchmark": 108.13
+        },
+        {
+          "date": "2026-11-18",
+          "close": 4159,
+          "benchmark": 107.45
+        },
+        {
+          "date": "2026-11-19",
+          "close": 4211,
+          "benchmark": 108.67
+        },
+        {
+          "date": "2026-11-20",
+          "close": 4209.1,
+          "benchmark": 109.89
+        },
+        {
+          "date": "2026-11-23",
+          "close": 4099.9,
+          "benchmark": 107.97
+        },
+        {
+          "date": "2026-11-25",
+          "close": 4156,
+          "benchmark": 109.97
+        },
+        {
+          "date": "2026-11-26",
+          "close": 4132.1,
+          "benchmark": 110.25
+        },
+        {
+          "date": "2026-11-27",
+          "close": 4108.5,
+          "benchmark": 109.07
+        },
+        {
+          "date": "2026-11-30",
+          "close": 4200,
+          "benchmark": 111.38
+        },
+        {
+          "date": "2026-12-01",
+          "close": 4132.4,
+          "benchmark": 110.29
+        },
+        {
+          "date": "2026-12-02",
+          "close": 4110,
+          "benchmark": 109.34
+        },
+        {
+          "date": "2026-12-03",
+          "close": 4130,
+          "benchmark": 109.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 4110.7,
+          "benchmark": 109.46
+        },
+        {
+          "date": "2026-12-07",
+          "close": 4150,
+          "benchmark": 110.41
+        },
+        {
+          "date": "2026-12-08",
+          "close": 4160,
+          "benchmark": 110.47
+        },
+        {
+          "date": "2026-12-09",
+          "close": 4137.5,
+          "benchmark": 110.59
+        }
+      ]
+    }
+  },
+  "portfolio": {
+    "portfolioMode": "LIVE_PROVIDER",
+    "providerName": "NSE Official MCP (Bhavcopy EOD + CM Market Delayed)",
+    "paperCapitalInr": 100000,
+    "policy": {
+      "maxSinglePositionPct": 20,
+      "maxSectorExposurePct": 35,
+      "maxDrawdownLimitPct": 12,
+      "riskFreeRateAnnualPct": 6.5,
+      "isEducationalDefault": true
+    },
+    "positions": [
+      {
+        "entityId": "RELIANCE",
+        "displayName": "RELIANCE (NSE)",
+        "sector": "Energy & Telecom",
+        "allocationPct": 2.19,
+        "paperValueInr": 2190,
+        "unrealizedPnlPct": 4,
+        "betaEstimate": 1.12
+      },
+      {
+        "entityId": "TCS",
+        "displayName": "TCS (NSE)",
+        "sector": "Information Technology",
+        "allocationPct": 11.54,
+        "paperValueInr": 11540,
+        "unrealizedPnlPct": 22.18,
+        "betaEstimate": 0.58
+      },
+      {
+        "entityId": "INFY",
+        "displayName": "INFY (NSE)",
+        "sector": "Information Technology",
+        "allocationPct": 9.89,
+        "paperValueInr": 9890,
+        "unrealizedPnlPct": 20.87,
+        "betaEstimate": 0.61
+      },
+      {
+        "entityId": "HDFCBANK",
+        "displayName": "HDFCBANK (NSE)",
+        "sector": "Financial Services",
+        "allocationPct": 17.12,
+        "paperValueInr": 17120,
+        "unrealizedPnlPct": 24.89,
+        "betaEstimate": 1.16
+      },
+      {
+        "entityId": "ICICIBANK",
+        "displayName": "ICICIBANK (NSE)",
+        "sector": "Financial Services",
+        "allocationPct": 10.31,
+        "paperValueInr": 10310,
+        "unrealizedPnlPct": 20.28,
+        "betaEstimate": 1.26
+      },
+      {
+        "entityId": "ITC",
+        "displayName": "ITC (NSE)",
+        "sector": "Consumer Staples",
+        "allocationPct": 14.68,
+        "paperValueInr": 14680,
+        "unrealizedPnlPct": 15.89,
+        "betaEstimate": 0.95
+      },
+      {
+        "entityId": "SUNPHARMA",
+        "displayName": "SUNPHARMA (NSE)",
+        "sector": "Healthcare",
+        "allocationPct": 6.56,
+        "paperValueInr": 6560,
+        "unrealizedPnlPct": 4.09,
+        "betaEstimate": 0.77
+      },
+      {
+        "entityId": "LT",
+        "displayName": "LT (NSE)",
+        "sector": "Industrials",
+        "allocationPct": 7.71,
+        "paperValueInr": 7710,
+        "unrealizedPnlPct": 4.61,
+        "betaEstimate": 0.95
+      }
+    ],
+    "cashPct": 20,
+    "cashInr": 20000,
+    "sectorExposures": [
+      {
+        "sector": "Energy & Telecom",
+        "pct": 2.19,
+        "breachesCap": false
+      },
+      {
+        "sector": "Information Technology",
+        "pct": 21.43,
+        "breachesCap": false
+      },
+      {
+        "sector": "Financial Services",
+        "pct": 27.43,
+        "breachesCap": false
+      },
+      {
+        "sector": "Consumer Staples",
+        "pct": 14.68,
+        "breachesCap": false
+      },
+      {
+        "sector": "Healthcare",
+        "pct": 6.56,
+        "breachesCap": false
+      },
+      {
+        "sector": "Industrials",
+        "pct": 7.71,
+        "breachesCap": false
+      }
+    ],
+    "stressScenarios": [
+      {
+        "id": "STRESS-LIVE-BENCH-15",
+        "name": "Broad Market -15% Correction (Illustrative)",
+        "nameHi": "बाज़ार में -15% की गिरावट (उदाहरणात्मक)",
+        "description": "Applies -15% market shock scaled by portfolio weighted beta (0.74); 20% cash cushions drawdown.",
+        "estimatedPortfolioImpactPct": -11.15,
+        "estimatedDrawdownPct": 11.15,
+        "breachesDrawdownLimit": false,
+        "formulaNote": "Impact = -15% × Portfolio Beta (0.74)"
+      },
+      {
+        "id": "STRESS-LIVE-ENTITY-25",
+        "name": "Selected-Symbol -25% Shock (RELIANCE)",
+        "nameHi": "चयनित शेयर में -25% झटका (RELIANCE)",
+        "description": "Tests single-stock concentration if RELIANCE drops 25% while other holdings and 20% cash hold.",
+        "estimatedPortfolioImpactPct": -0.55,
+        "estimatedDrawdownPct": 0.55,
+        "breachesDrawdownLimit": false,
+        "formulaNote": "Impact = -25% × Position Weight (2.19%)"
+      },
+      {
+        "id": "STRESS-LIVE-TAIL-25",
+        "name": "Severe -25% Market Drawdown (Tail Stress)",
+        "nameHi": "गंभीर -25% बाज़ार गिरावट (टेल स्ट्रेस)",
+        "description": "Checks whether the 12% paper drawdown guardrail would be breached in a severe selloff.",
+        "estimatedPortfolioImpactPct": -18.59,
+        "estimatedDrawdownPct": 18.59,
+        "breachesDrawdownLimit": true,
+        "formulaNote": "Impact = -25% × Portfolio Beta (0.74)"
+      }
+    ],
+    "rebalanceNotes": [],
+    "measuredSeriesMetrics": {
+      "available": true,
+      "periodsCount": 59,
+      "portfolioReturnPct": 14.53,
+      "benchmarkReturnPct": 10.59,
+      "annualisedVolatilityPct": 13.8,
+      "sharpeRatio": 3.8,
+      "maxDrawdownPct": 3.35,
+      "riskFreeRateAnnualPct": 6.5,
+      "formulaNote": "Sharpe = (Ann. Return 58.96% - Rf 6.5%) / Ann. Vol 13.80% across 59 dated periods."
+    },
+    "assumptions": [
+      "Multi-stock live paper portfolio across 8 NSE symbols (NSE Official MCP (Bhavcopy EOD + CM Market Delayed), DELAYED_1_3M) + 20% cash.",
+      "Weights allocated by quantitative forecast edge / inverse 30D volatility, then capped at 20% single position, 35% sector, and 12% drawdown guardrail.",
+      "Sharpe and max drawdown computed from 59 aligned dated EOD bars vs ^NSEI (Rf=6.5%).",
+      "Paper portfolio only (₹1,00,000 virtual capital). Education only; not investment advice."
+    ]
+  }
+}
