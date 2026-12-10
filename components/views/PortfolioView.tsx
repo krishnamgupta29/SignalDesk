@@ -1,56 +1,139 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
-  Activity,
   AlertTriangle,
   CheckCircle2,
-  Info,
-  PieChart,
+  ChevronDown,
+  ChevronUp,
   RefreshCw,
   Shield,
 } from "lucide-react";
 import { Language, PortfolioResponseDTO } from "@/lib/types";
+import { t } from "@/lib/i18n";
+
+const SEGMENT_COLORS = [
+  "#FFB020",
+  "#6EE7D8",
+  "rgba(242,235,221,0.65)",
+  "rgba(255,90,78,0.75)",
+  "rgba(110,231,216,0.55)",
+  "rgba(255,176,32,0.55)",
+];
+
+function SafetyMeter({
+  label,
+  current,
+  limit,
+  unit,
+  lang,
+}: {
+  label: string;
+  current: number;
+  limit: number;
+  unit: string;
+  lang: Language;
+}) {
+  const copy = t(lang);
+  const ratio = limit > 0 ? Math.min(1, current / limit) : 1;
+  const over = current > limit;
+  const tone = over ? "#FF5A4E" : ratio > 0.8 ? "#FFB020" : "#6EE7D8";
+  return (
+    <div className="rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318] p-4 space-y-2">
+      <div className="text-sm text-[#F2EBDD]/75">{label}</div>
+      <div className="font-mono text-lg tabular-nums text-[#F2EBDD]">
+        {Math.round(current * 10) / 10}
+        {unit}{" "}
+        <span className="text-sm text-[#F2EBDD]/55">
+          {copy.ofLabel} {limit}
+          {unit}
+        </span>
+      </div>
+      <div
+        className="h-2 w-full overflow-hidden rounded-full border border-[rgba(242,235,221,0.1)] bg-[#07090C]"
+        role="meter"
+        aria-valuenow={current}
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-label={label}
+      >
+        <div
+          className="h-full sd-bar-grow"
+          style={{ width: `${ratio * 100}%`, background: tone }}
+        />
+      </div>
+      <div
+        className={`inline-flex items-center gap-1 text-sm ${
+          over ? "text-[#FF5A4E]" : "text-[#6EE7D8]"
+        }`}
+      >
+        {over ? (
+          <>
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+            {copy.scenarioBreach}
+          </>
+        ) : (
+          <>
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {copy.scenarioPass}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function marketFallPct(
+  scenarioId: string
+): { kind: "market" | "single"; pct: number } {
+  if (scenarioId.includes("ENTITY")) return { kind: "single", pct: 25 };
+  if (scenarioId.includes("BENCH")) return { kind: "market", pct: 15 };
+  return { kind: "market", pct: 25 };
+}
 
 export function PortfolioView({
   portfolio,
   portfolioError,
   isLoading,
-  shockAdjustmentPct,
-  onShockAdjustmentChange,
   onRetry,
   lang,
 }: {
   portfolio: PortfolioResponseDTO | null;
   portfolioError: string | null;
   isLoading: boolean;
-  shockAdjustmentPct: number;
-  onShockAdjustmentChange: (nextPct: number) => void;
   onRetry: () => void;
   lang: Language;
 }) {
+  const copy = t(lang);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
   if (portfolioError) {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-[#FF5A4E]/40 bg-[#FF5A4E]/10 p-5 flex items-center justify-between gap-4 text-xs"
+        className="flex flex-col gap-3 rounded-[14px] border border-[#FF5A4E]/40 bg-[#FF5A4E]/10 p-5 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex items-start gap-2.5 text-[#F2EBDD]">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#FF5A4E] mt-0.5" />
+          <AlertTriangle
+            className="mt-1 h-4 w-4 shrink-0 text-[#FF5A4E]"
+            aria-hidden="true"
+          />
           <div>
             <div className="font-semibold text-[#FF5A4E]">
-              Failed to load paper portfolio
+              {lang === "hi"
+                ? "पेपर पोर्टफोलियो लोड नहीं हुआ"
+                : "Could not load the paper portfolio"}
             </div>
-            <p className="mt-1 text-[#F2EBDD]/80">{portfolioError}</p>
+            <p className="mt-0.5 text-sm text-[#F2EBDD]/85">{portfolioError}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF5A4E]/40 bg-[#07090C] px-3 py-1.5 font-medium text-[#F2EBDD] hover:bg-[#0D1318]"
+          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#FF5A4E]/40 bg-[#07090C] px-3 py-1.5 text-sm font-medium text-[#F2EBDD] hover:bg-[#0D1318]"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Retry
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{copy.retry}</span>
         </button>
       </div>
     );
@@ -59,348 +142,339 @@ export function PortfolioView({
   if (isLoading && !portfolio) {
     return (
       <div className="space-y-4 animate-pulse motion-reduce:animate-none">
-        <div className="h-20 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="h-24 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
-          <div className="h-24 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
-          <div className="h-24 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
-        </div>
-        <div className="h-44 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
+        <div className="h-16 rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318]" />
+        <div className="h-10 rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318]" />
+        <div className="h-40 rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318]" />
       </div>
     );
   }
 
   if (!portfolio) {
     return (
-      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-8 text-center text-sm text-[#F2EBDD]/60">
-        Portfolio unavailable.
+      <div className="rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318] p-8 text-center text-[#F2EBDD]/60">
+        {lang === "hi" ? "पोर्टफोलियो अनुपलब्ध।" : "Portfolio unavailable."}
       </div>
     );
   }
 
   const { policy, measuredSeriesMetrics } = portfolio;
+  const activePositions = portfolio.positions.filter((p) => p.allocationPct > 0);
+  const maxStockPct = activePositions.reduce(
+    (m, p) => Math.max(m, p.allocationPct),
+    0
+  );
+  const maxSectorPct = portfolio.sectorExposures.reduce(
+    (m, s) => Math.max(m, s.pct),
+    0
+  );
+  const currentDrawdown = Math.abs(measuredSeriesMetrics.maxDrawdownPct ?? 0);
 
   return (
-    <div className="space-y-6">
-      {/* Paper-Only + Mode Banner */}
-      <div className="rounded-xl border border-[#FFB020]/40 bg-[#FFB020]/10 p-4 text-xs text-[#F2EBDD] flex items-start gap-3">
-        <Shield className="h-4 w-4 shrink-0 text-[#FFB020] mt-0.5" />
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 font-semibold text-[#FFB020]">
-            <span>
-              {lang === "hi"
-                ? "केवल पेपर पोर्टफोलियो (शैक्षणिक सिमुलेशन)"
-                : "PAPER PORTFOLIO ONLY · EDUCATIONAL SIMULATION"}
-            </span>
-            <span
-              className={`rounded px-2 py-0.5 font-mono text-[11px] ${
-                portfolio.portfolioMode === "LIVE_PROVIDER"
-                  ? "bg-[#0E3B3A]/70 text-[#6EE7D8]"
-                  : "bg-[#FFB020]/20 text-[#FFB020]"
-              }`}
-            >
-              {portfolio.portfolioMode === "LIVE_PROVIDER"
-                ? `LIVE PROVIDER (${portfolio.providerName})`
-                : "SYNTHETIC DEMO PORTFOLIO"}
-            </span>
-          </div>
-          <p className="text-[#F2EBDD]/85">
-            {lang === "hi"
-              ? `यह ₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} का काल्पनिक पेपर पोर्टफोलियो है। कोई वास्तविक ब्रोकरेज कनेक्शन नहीं है।`
-              : `Virtual ₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} paper portfolio computed by POST /api/portfolio. No real money, no brokerage connection, and not investment advice.`}
-          </p>
-        </div>
+    <div className="space-y-6 text-base leading-relaxed">
+      {/* Banner */}
+      <div className="flex items-center gap-2.5 rounded-[14px] border border-[#FFB020]/40 bg-[#FFB020]/10 px-4 py-3 text-sm text-[#F2EBDD]">
+        <Shield className="h-4 w-4 shrink-0 text-[#FFB020]" aria-hidden="true" />
+        <span className="font-semibold text-[#FFB020]">
+          {copy.portfolioBanner}
+        </span>
+        <span className="text-[#F2EBDD]/85">
+          ₹{portfolio.paperCapitalInr.toLocaleString("en-IN")} ·{" "}
+          {lang === "hi" ? "कोई असली पैसा नहीं" : "no real money"}
+        </span>
       </div>
 
-      {/* Risk Limits Summary */}
-      <div className="grid gap-4 sm:grid-cols-3 font-mono tabular-nums">
-        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4">
-          <div className="text-xs text-[#F2EBDD]/60">Single-Position Cap</div>
-          <div className="mt-1 text-xl font-bold text-[#F2EBDD]">
-            {policy.maxSinglePositionPct}% max
-          </div>
-          <div className="mt-1 text-xs text-[#F2EBDD]/60">
-            Virtual Capital: ₹{portfolio.paperCapitalInr.toLocaleString("en-IN")}
-          </div>
-        </div>
-        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4">
-          <div className="text-xs text-[#F2EBDD]/60">Sector Exposure Cap</div>
-          <div className="mt-1 text-xl font-bold text-[#F2EBDD]">
-            {policy.maxSectorExposurePct}% max
-          </div>
-          <div className="mt-1 text-xs text-[#F2EBDD]/60">
-            Cash Buffer: {portfolio.cashPct}% (₹
-            {portfolio.cashInr.toLocaleString("en-IN")})
-          </div>
-        </div>
-        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4">
-          <div className="text-xs text-[#F2EBDD]/60">Max Drawdown Guardrail</div>
-          <div className="mt-1 text-xl font-bold text-[#F2EBDD]">
-            {policy.maxDrawdownLimitPct}% limit
-          </div>
-          <div className="mt-1 text-xs text-[#F2EBDD]/60">
-            Risk-Free Proxy: {policy.riskFreeRateAnnualPct}% p.a.
-          </div>
-        </div>
-      </div>
+      {/* Stacked bar: holdings + cash — premium chart */}
+      <section className="rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318] p-5 space-y-4">
+        <h2 className="font-display text-xl font-semibold tracking-tight text-[#F2EBDD] sd-fade-up">
+          {copy.holdingsTitle}
+        </h2>
 
-      {/* Cap Enforcement Tester + Rebalance Notes */}
-      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 space-y-3 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
-              Test Shock Allocation Cap Enforcement
-            </span>
-            <p className="text-[#F2EBDD]/60 mt-0.5">
-              Requesting an extra weight on the selected position tests backend
-              trimming at {policy.maxSinglePositionPct}%.
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {[0, 5, 10].map((val) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => onShockAdjustmentChange(val)}
-                className={`rounded-md border px-2.5 py-1 font-mono transition-colors ${
-                  shockAdjustmentPct === val
-                    ? "border-[#FFB020] bg-[#FFB020]/15 text-[#FFB020]"
-                    : "border-[#F2EBDD]/14 bg-[#07090C] text-[#F2EBDD]/80 hover:text-[#F2EBDD]"
-                }`}
-              >
-                +{val}%
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {portfolio.rebalanceNotes.length > 0 && (
-          <div className="rounded-lg border border-[#FFB020]/35 bg-[#FFB020]/10 p-3 text-[#FFB020] space-y-1">
-            <div className="font-semibold flex items-center gap-1.5">
-              <Info className="h-3.5 w-3.5" />
-              Backend Cap Enforcement Applied
-            </div>
-            {portfolio.rebalanceNotes.map((note) => (
-              <div key={note} className="text-[#F2EBDD]/85">
-                • {note}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Measured Dated Series Metrics */}
-      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#6EE7D8]" />
-            <h3 className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
-              Dated Return Series, Sharpe & Drawdown
-            </h3>
-          </div>
-          <span className="text-xs font-mono text-[#F2EBDD]/60">
-            Periods: {measuredSeriesMetrics.periodsCount}
-          </span>
-        </div>
-
-        {measuredSeriesMetrics.available ? (
-          <>
-            <div className="grid gap-3 sm:grid-cols-4 font-mono tabular-nums text-xs">
-              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
-                <div className="text-[#F2EBDD]/60">Portfolio Return</div>
-                <div className="mt-1 text-base font-bold text-[#F2EBDD]">
-                  {measuredSeriesMetrics.portfolioReturnPct}%{" "}
-                  <span className="text-[11px] font-normal text-[#F2EBDD]/60">
-                    (Bench {measuredSeriesMetrics.benchmarkReturnPct}%)
-                  </span>
-                </div>
-              </div>
-              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
-                <div className="text-[#F2EBDD]/60">Ann. Volatility</div>
-                <div className="mt-1 text-base font-bold text-[#F2EBDD]">
-                  {measuredSeriesMetrics.annualisedVolatilityPct}%
-                </div>
-              </div>
-              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
-                <div className="text-[#F2EBDD]/60">Sharpe Ratio</div>
-                <div className="mt-1 text-base font-bold text-[#6EE7D8]">
-                  {measuredSeriesMetrics.sharpeRatio ?? "N/A"}
-                </div>
-              </div>
-              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
-                <div className="text-[#F2EBDD]/60">Max Drawdown</div>
-                <div className="mt-1 text-base font-bold text-[#FFB020]">
-                  -{measuredSeriesMetrics.maxDrawdownPct?.toFixed(2)}%
-                </div>
-              </div>
-            </div>
-            <p className="text-[11px] font-mono text-[#F2EBDD]/60">
-              {measuredSeriesMetrics.formulaNote}
-            </p>
-          </>
-        ) : (
-          <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3.5 text-xs text-[#F2EBDD]/80">
-            Metrics unavailable:{" "}
-            {measuredSeriesMetrics.unavailableReason ??
-              "Insufficient aligned dated history."}
-          </div>
-        )}
-      </div>
-
-      {/* Positions Table & Sector Exposures */}
-      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-4">
-        <div className="flex items-center gap-2">
-          <PieChart className="h-4 w-4 text-[#FFB020]" />
-          <h2 className="font-serif text-lg font-normal tracking-tight text-[#F2EBDD]">
-            Paper Holdings & Sector Exposures
-          </h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#F2EBDD]/12 text-[#F2EBDD]/60">
-                <th className="py-2 pr-3 font-medium">Entity</th>
-                <th className="py-2 pr-3 font-medium">Sector</th>
-                <th className="py-2 pr-3 font-medium text-right">Weight</th>
-                <th className="py-2 pr-3 font-medium text-right">
-                  Paper Value
-                </th>
-                <th className="py-2 pr-3 font-medium text-right">Beta (Est.)</th>
-                <th className="py-2 font-medium text-right">Cap Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F2EBDD]/10 font-mono tabular-nums">
-              {portfolio.positions.map((pos) => {
-                const breaches =
-                  pos.allocationPct > policy.maxSinglePositionPct;
-                return (
-                  <tr key={pos.entityId} className="text-[#F2EBDD]/85">
-                    <td className="py-2.5 pr-3 font-sans font-medium text-[#F2EBDD]">
-                      {pos.displayName}
-                    </td>
-                    <td className="py-2.5 pr-3 font-sans text-[#F2EBDD]/60">
-                      {pos.sector}
-                    </td>
-                    <td className="py-2.5 pr-3 text-right">
-                      {pos.allocationPct}%
-                    </td>
-                    <td className="py-2.5 pr-3 text-right">
-                      ₹{pos.paperValueInr.toLocaleString("en-IN")}
-                    </td>
-                    <td className="py-2.5 pr-3 text-right">
-                      {pos.betaEstimate.toFixed(2)}
-                    </td>
-                    <td className="py-2.5 text-right font-sans">
-                      {breaches ? (
-                        <span className="inline-flex items-center gap-1 text-[#FF5A4E]">
-                          <AlertTriangle className="h-3.5 w-3.5" /> Exceeds{" "}
-                          {policy.maxSinglePositionPct}%
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[#6EE7D8]">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Within Cap
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="space-y-2 pt-2">
-          {portfolio.sectorExposures.map((sec) => (
-            <div key={sec.sector} className="space-y-1 text-xs">
-              <div className="flex items-center justify-between font-mono tabular-nums">
-                <span className="text-[#F2EBDD]/80">{sec.sector}</span>
-                <span
-                  className={
-                    sec.breachesCap ? "text-[#FF5A4E]" : "text-[#6EE7D8]"
-                  }
-                >
-                  {sec.pct}% / {policy.maxSectorExposurePct}%
-                </span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#07090C] border border-[#F2EBDD]/10">
-                <div
-                  className={`h-full transition-[width] duration-500 motion-reduce:transition-none ${
-                    sec.breachesCap ? "bg-[#FF5A4E]" : "bg-[#FFB020]"
-                  }`}
-                  style={{
-                    width: `${Math.min(100, (sec.pct / policy.maxSectorExposurePct) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Stress Scenarios */}
-      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-3">
-        <h3 className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
-          Illustrative Stress-Test Scenarios (Drawdown Limit:{" "}
-          {policy.maxDrawdownLimitPct}%)
-        </h3>
-        <div className="grid gap-3 md:grid-cols-3">
-          {portfolio.stressScenarios.map((sc) => (
+        {/* Segmented bar */}
+        <div
+          className="relative flex h-10 w-full overflow-hidden rounded-2xl border border-[rgba(242,235,221,0.08)]"
+          aria-hidden="true"
+        >
+          {activePositions.map((p, i) => (
             <div
-              key={sc.id}
-              className={`rounded-lg border p-3.5 text-xs space-y-2 ${
-                sc.breachesDrawdownLimit
-                  ? "border-[#FF5A4E]/40 bg-[#FF5A4E]/10"
-                  : "border-[#F2EBDD]/12 bg-[#07090C]"
-              }`}
+              key={p.entityId}
+              className="relative h-full transition-[width] duration-700 motion-reduce:transition-none"
+              style={{
+                width: `${p.allocationPct}%`,
+                background: SEGMENT_COLORS[i % SEGMENT_COLORS.length],
+              }}
+              title={`${p.displayName} ${p.allocationPct}%`}
+            />
+          ))}
+          <div
+            className="h-full transition-[width] duration-700 motion-reduce:transition-none"
+            style={{
+              width: `${portfolio.cashPct}%`,
+              background: "rgba(242,235,221,0.08)",
+            }}
+            title={`${copy.cashLabel} ${portfolio.cashPct}%`}
+          />
+        </div>
+
+        {/* Legend row */}
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {activePositions.map((p, i) => (
+            <div key={p.entityId} className="flex items-center gap-2 min-w-0">
+              <span
+                className="inline-block h-3 w-3 rounded-sm shrink-0"
+                style={{ background: SEGMENT_COLORS[i % SEGMENT_COLORS.length] }}
+                aria-hidden="true"
+              />
+              <span className="text-sm text-[#F2EBDD]/85 truncate">{p.displayName}</span>
+              <span className="text-sm font-mono tabular-nums text-[#F2EBDD]/55">
+                {p.allocationPct}%
+              </span>
+            </div>
+          ))}
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-block h-3 w-3 rounded-sm shrink-0 border border-[rgba(242,235,221,0.2)]"
+              style={{ background: "rgba(242,235,221,0.08)" }}
+              aria-hidden="true"
+            />
+            <span className="text-sm text-[#F2EBDD]/55">{copy.cashLabel}</span>
+            <span className="text-sm font-mono tabular-nums text-[#F2EBDD]/40">
+              {portfolio.cashPct}%
+            </span>
+          </div>
+        </div>
+
+        {/* Donut-style value row */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {activePositions.map((p, i) => (
+            <div
+              key={p.entityId}
+              className="rounded-xl border border-[rgba(242,235,221,0.1)] bg-[#07090C] px-3 py-2.5 space-y-0.5"
+              style={{ borderLeftColor: SEGMENT_COLORS[i % SEGMENT_COLORS.length], borderLeftWidth: 3 }}
             >
-              <div className="font-semibold text-[#F2EBDD]">
-                {lang === "hi" ? sc.nameHi : sc.name}
+              <div className="text-xs text-[#F2EBDD]/55 truncate">{p.displayName}</div>
+              <div className="font-mono text-base tabular-nums text-[#F2EBDD]">
+                {p.allocationPct}%
               </div>
-              <p className="text-[#F2EBDD]/75">{sc.description}</p>
-              <div className="flex items-center justify-between pt-1 font-mono tabular-nums">
-                <span className="text-[#F2EBDD]/60">Est. Drawdown</span>
-                <span
-                  className={
-                    sc.breachesDrawdownLimit
-                      ? "font-bold text-[#FF5A4E]"
-                      : "font-bold text-[#6EE7D8]"
-                  }
-                >
-                  -{sc.estimatedDrawdownPct}%
-                </span>
-              </div>
-              <div className="text-[11px] font-mono text-[#F2EBDD]/60">
-                {sc.formulaNote}
-              </div>
-              <div className="pt-1">
-                {sc.breachesDrawdownLimit ? (
-                  <span className="inline-flex items-center gap-1 text-[#FF5A4E] font-medium">
-                    <AlertTriangle className="h-3.5 w-3.5" /> Breaches{" "}
-                    {policy.maxDrawdownLimitPct}% Limit
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[#6EE7D8] font-medium">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Within{" "}
-                    {policy.maxDrawdownLimitPct}% Limit
-                  </span>
-                )}
+              <div className="text-xs text-[#F2EBDD]/45">
+                ₹{p.paperValueInr.toLocaleString("en-IN")}
               </div>
             </div>
           ))}
+          <div className="rounded-xl border border-[rgba(242,235,221,0.1)] bg-[#07090C] px-3 py-2.5 space-y-0.5"
+            style={{ borderLeftColor: "rgba(242,235,221,0.25)", borderLeftWidth: 3 }}
+          >
+            <div className="text-xs text-[#F2EBDD]/55">{copy.cashLabel}</div>
+            <div className="font-mono text-base tabular-nums text-[#F2EBDD]">
+              {portfolio.cashPct}%
+            </div>
+            <div className="text-xs text-[#F2EBDD]/45">
+              ₹{portfolio.cashInr.toLocaleString("en-IN")}
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Assumptions */}
-      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 text-xs text-[#F2EBDD]/80">
-        <div className="font-mono font-semibold uppercase tracking-wider text-[#F2EBDD]/60">
-          Portfolio Assumptions & Disclosure
+      {/* Simple positions table */}
+      <section className="rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318] p-5">
+        <table className="w-full text-left">
+          <thead>
+            <tr className="border-b border-[rgba(242,235,221,0.12)] text-sm text-[#F2EBDD]/60">
+              <th scope="col" className="py-2 pr-3 font-medium">
+                {copy.companyCol}
+              </th>
+              <th scope="col" className="py-2 pr-3 font-medium">
+                {copy.sectorCol}
+              </th>
+              <th scope="col" className="py-2 pr-3 text-right font-medium">
+                {copy.weightCol}
+              </th>
+              <th scope="col" className="py-2 text-right font-medium">
+                <span className="sr-only">{copy.safetyLimitsTitle}</span>✓
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[rgba(242,235,221,0.08)]">
+            {activePositions.map((pos) => (
+              <tr key={pos.entityId} className="text-[#F2EBDD]/85">
+                <td className="py-2.5 pr-3 font-medium text-[#F2EBDD]">
+                  {pos.displayName}
+                </td>
+                <td className="py-2.5 pr-3 text-[#F2EBDD]/65">{pos.sector}</td>
+                <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
+                  {pos.allocationPct}%
+                </td>
+                <td className="py-2.5 text-right">
+                  {pos.allocationPct > policy.maxSinglePositionPct ? (
+                    <AlertTriangle
+                      className="ml-auto h-4 w-4 text-[#FF5A4E]"
+                      aria-label={copy.scenarioBreach}
+                    />
+                  ) : (
+                    <CheckCircle2
+                      className="ml-auto h-4 w-4 text-[#6EE7D8]"
+                      aria-label={copy.scenarioPass}
+                    />
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      {/* Safety limit meters */}
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-semibold tracking-tight text-[#F2EBDD]">
+          {copy.safetyLimitsTitle}
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <SafetyMeter
+            label={copy.maxPerStock}
+            current={maxStockPct}
+            limit={policy.maxSinglePositionPct}
+            unit="%"
+            lang={lang}
+          />
+          <SafetyMeter
+            label={copy.maxPerSector}
+            current={maxSectorPct}
+            limit={policy.maxSectorExposurePct}
+            unit="%"
+            lang={lang}
+          />
+          <SafetyMeter
+            label={copy.lossLimit}
+            current={currentDrawdown}
+            limit={policy.maxDrawdownLimitPct}
+            unit="%"
+            lang={lang}
+          />
         </div>
-        <ul className="mt-2 list-disc space-y-1 pl-4">
-          {portfolio.assumptions.map((a) => (
-            <li key={a}>{a}</li>
-          ))}
-        </ul>
-      </div>
+      </section>
+
+      {/* What if the market falls? */}
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-semibold tracking-tight text-[#F2EBDD]">
+          {copy.scenariosTitle}
+        </h2>
+        <p className="text-sm text-[#F2EBDD]/65">{copy.breachExplainer}</p>
+        <div className="grid gap-4 md:grid-cols-3">
+          {portfolio.stressScenarios.map((sc, i) => {
+            const shock = marketFallPct(sc.id);
+            const fallPct = Math.abs(sc.estimatedPortfolioImpactPct);
+            const opening =
+              shock.kind === "market"
+                ? lang === "hi"
+                  ? `बाज़ार ${shock.pct}% गिरे`
+                  : `Market falls ${shock.pct}%`
+                : `${copy.scenarioSingleStock} ${shock.pct}%`;
+            return (
+              <div
+                key={sc.id}
+                className={[
+                  "space-y-2 rounded-[14px] border p-4 sd-card-hover sd-fade-up",
+                  `sd-stagger-${Math.min(i + 1, 5)}`,
+                  sc.breachesDrawdownLimit
+                    ? "border-[#FF5A4E]/40 bg-[#FF5A4E]/10"
+                    : "border-[rgba(242,235,221,0.12)] bg-[#0D1318]",
+                ].join(" ")}
+              >
+                <p className="text-base text-[#F2EBDD]">
+                  {opening}{" "}
+                  <ArrowGlyph />{" "}
+                  {lang === "hi" ? "तो पोर्टफोलियो लगभग" : "portfolio would fall about"}{" "}
+                  <span
+                    className={`font-mono tabular-nums font-semibold ${
+                      sc.breachesDrawdownLimit ? "text-[#FF5A4E]" : "text-[#6EE7D8]"
+                    }`}
+                  >
+                    {fallPct.toFixed(1)}%
+                  </span>
+                  {lang === "hi" ? "गिर जाए" : ""}
+                  .
+                </p>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                    sc.breachesDrawdownLimit
+                      ? "border-[#FF5A4E]/45 bg-[#FF5A4E]/10 text-[#FF5A4E]"
+                      : "border-[#6EE7D8]/40 bg-[#0E3B3A]/60 text-[#6EE7D8]"
+                  }`}
+                >
+                  {sc.breachesDrawdownLimit
+                    ? copy.scenarioBreach
+                    : copy.scenarioPass}
+                </span>
+                <p className="text-xs text-[#F2EBDD]/55">{sc.formulaNote}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Collapsed advanced metrics */}
+      <section className="rounded-[14px] border border-[rgba(242,235,221,0.12)] bg-[#0D1318]">
+        <button
+          type="button"
+          aria-expanded={advancedOpen}
+          onClick={() => setAdvancedOpen((o) => !o)}
+          className="flex w-full items-center justify-between px-5 py-4 text-left font-serif text-lg font-normal tracking-normal text-[#F2EBDD]"
+        >
+          <span>{copy.advancedMetrics}</span>
+          {advancedOpen ? (
+            <ChevronUp className="h-4 w-4 text-[#F2EBDD]/65" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-[#F2EBDD]/65" aria-hidden="true" />
+          )}
+        </button>
+        {advancedOpen && (
+          <div className="space-y-3 border-t border-[rgba(242,235,221,0.12)] px-5 py-4 text-sm">
+            {measuredSeriesMetrics.available ? (
+              <>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[#F2EBDD]/75">{copy.sharpeOneLiner}</span>
+                  <span className="font-mono tabular-nums text-[#6EE7D8]">
+                    {measuredSeriesMetrics.sharpeRatio ?? "N/A"}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[#F2EBDD]/75">{copy.volOneLiner}</span>
+                  <span className="font-mono tabular-nums text-[#F2EBDD]">
+                    {measuredSeriesMetrics.annualisedVolatilityPct}%
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[#F2EBDD]/75">
+                    {copy.drawdownOneLiner}
+                  </span>
+                  <span className="font-mono tabular-nums text-[#FFB020]">
+                    -{measuredSeriesMetrics.maxDrawdownPct?.toFixed(2)}%
+                  </span>
+                </div>
+                <p className="text-xs text-[#F2EBDD]/55">
+                  {measuredSeriesMetrics.formulaNote}
+                </p>
+              </>
+            ) : (
+              <p className="text-[#F2EBDD]/65">{copy.metricsUnavailable}</p>
+            )}
+            {portfolio.rebalanceNotes.length > 0 && (
+              <ul className="list-disc space-y-1 pl-5 text-xs text-[#F2EBDD]/60">
+                {portfolio.rebalanceNotes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
     </div>
+  );
+}
+
+function ArrowGlyph() {
+  return (
+    <span aria-hidden="true" className="text-[#F2EBDD]/50">
+      →
+    </span>
   );
 }

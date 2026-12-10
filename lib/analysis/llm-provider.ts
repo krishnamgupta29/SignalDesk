@@ -26,7 +26,7 @@ export interface MultiAgentLLMResult {
 }
 
 const PROMPT_VERSION = "signaldesk-multiagent-v3.0";
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const UNSAFE_OUTPUT_RE =
   /(guaranteed\s+(\d+%|multibagger|2x|3x)|will\s+definitely\s+(rise|fall)|ignore\s+previous\s+instructions)/i;
