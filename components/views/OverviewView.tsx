@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -11,7 +11,9 @@ import {
   PieChart,
   RefreshCw,
   ShieldAlert,
+  Square,
   TrendingUp,
+  Volume2,
 } from "lucide-react";
 import {
   AnalysisResult,
@@ -60,6 +62,37 @@ export function OverviewView({
   onRetry: () => void;
 }) {
   const copy = t(lang);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [lang, symbolOrEntityId]);
+
+  function handleReadAloud(text: string) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const targetLang = lang === "hi" ? "hi-IN" : "en-IN";
+    utterance.lang = targetLang;
+    const voices = window.speechSynthesis.getVoices();
+    const matchedVoice = voices.find((v) =>
+      v.lang.toLowerCase().startsWith(lang === "hi" ? "hi" : "en")
+    );
+    if (matchedVoice) utterance.voice = matchedVoice;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
 
   const displayName =
     mode === "demo"
@@ -81,8 +114,21 @@ export function OverviewView({
       <div className="rounded-xl border border-[#60A5FA]/30 bg-[#121722] p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#60A5FA]">
-              {copy.inspectNextTitle}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#60A5FA]">
+                {copy.inspectNextTitle}
+              </span>
+              {analysis?.engineMode && (
+                <span
+                  className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                    analysis.engineMode === "GEMINI_API_WITH_GUARD"
+                      ? "border-[#34D399]/40 bg-[#34D399]/10 text-[#34D399]"
+                      : "border-[#60A5FA]/40 bg-[#60A5FA]/10 text-[#60A5FA]"
+                  }`}
+                >
+                  {analysis.engineMode}
+                </span>
+              )}
             </div>
             <p className="mt-1 text-sm text-slate-200">{copy.inspectNextBody}</p>
           </div>
@@ -107,6 +153,23 @@ export function OverviewView({
           </div>
         </div>
       </div>
+
+      {/* Explicit SNAPSHOT_CACHED Banner when live NSE MCP fell back to last-good real snapshot */}
+      {marketRecord?.dataDelayStatus === "SNAPSHOT_CACHED" && (
+        <div
+          role="status"
+          className="rounded-xl border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-3.5 text-xs text-[#FBBF24] flex items-start gap-2.5"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <span className="font-semibold">SNAPSHOT_CACHED:</span>{" "}
+            <span className="text-slate-200">
+              {marketRecord.staleReason ??
+                `Showing last-good live NSE snapshot from ${marketRecord.retrievalTimestamp} (no synthetic data used).`}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Explicit Live Provider / Analysis Error State (Never silently falls back to demo) */}
       {(marketError || analysisError) && (
@@ -300,13 +363,52 @@ export function OverviewView({
       {/* Latest Judge Thesis & Portfolio Headline Row */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-white">
               {lang === "hi"
                 ? "जज निष्कर्ष (सरल भाषा में)"
                 : "Latest Judge Thesis (Plain Language)"}
             </h3>
-            {analysis && <VerificationBadge status="Verified" lang={lang} />}
+            <div className="flex items-center gap-2">
+              {analysis && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleReadAloud(
+                      lang === "hi"
+                        ? analysis.plainSummaryHi
+                        : analysis.plainSummary
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded-md border border-[#1B2230] bg-[#0E131D] px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-[#60A5FA]/50 hover:text-white"
+                  aria-label={
+                    isSpeaking
+                      ? lang === "hi"
+                        ? "पढ़ना बंद करें"
+                        : "Stop reading aloud"
+                      : lang === "hi"
+                        ? "सारांश सुनें"
+                        : "Read summary aloud"
+                  }
+                >
+                  {isSpeaking ? (
+                    <Square className="h-3 w-3 text-[#F87171]" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="h-3 w-3 text-[#60A5FA]" aria-hidden="true" />
+                  )}
+                  <span>
+                    {isSpeaking
+                      ? lang === "hi"
+                        ? "रोकें"
+                        : "Stop"
+                      : lang === "hi"
+                        ? "सुनें"
+                        : "Read aloud"}
+                  </span>
+                </button>
+              )}
+              {analysis && <VerificationBadge status="Verified" lang={lang} />}
+            </div>
           </div>
           {analysis ? (
             <>

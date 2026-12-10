@@ -4,6 +4,7 @@ export type DataDelayStatus =
   | "DELAYED_1_3M"
   | "DELAYED_15M"
   | "END_OF_DAY"
+  | "SNAPSHOT_CACHED"
   | "SYNTHETIC_FIXTURE"
   | "UNAVAILABLE";
 

@@ -91,7 +91,9 @@ export function ProviderStatusBadge({
         ? copy.delayed15m
         : marketRecord.dataDelayStatus === "END_OF_DAY"
           ? copy.endOfDay
-          : marketRecord.dataDelayStatus;
+          : marketRecord.dataDelayStatus === "SNAPSHOT_CACHED"
+            ? "SNAPSHOT_CACHED"
+            : marketRecord.dataDelayStatus;
 
   return (
     <span className="inline-flex items-center gap-1.5 rounded-md border border-[#60A5FA]/40 bg-[#60A5FA]/10 px-2.5 py-1 text-xs font-medium text-[#60A5FA]">

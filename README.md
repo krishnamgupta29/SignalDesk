@@ -5,8 +5,8 @@ First-time Indian retail investors often rely on unverified social tips and opaq
 
 ---
 
-## 2. Organizer Data-Source Clarification
-> On 9 Dec 2026, the organizer clarified in the event WhatsApp group: “just use live market data.” SignalDesk therefore defaults to its working live NSE MCP provider for challenge use. The synthetic fixture remains available only as an explicitly labelled demo/test mode.
+## 2. Data-Source Clarification
+> On 9 Dec 2026 at 10:01 PM, in reply to a written question about the handbook's data-source rules, the PromptWaves WhatsApp group admin replied: 'just use live market data'. A screenshot of this exchange is included at `docs/data-source-clarification.png`. SignalDesk therefore defaults to its working live NSE MCP and official RBI/NSE RSS sources, while keeping the synthetic demonstration fixture available only as an explicitly labelled demo/test mode.
 
 ---
 
@@ -25,14 +25,15 @@ First-time Indian retail investors often rely on unverified social tips and opaq
 ## 3A. Final Readiness: Working vs. Unavailable
 | Area | Current status | Evidence / limitation |
 |---|---|---|
-| Official NSE MCP prices | Connected | CM Market quote is delayed (NSE states ~1–3 minutes); Bhavcopy is EOD. Live mode has no synthetic fallback. |
+| Data-source context | Live market default | On 9 Dec 2026 at 10:01 PM, in reply to a written question about the handbook's data-source rules, the PromptWaves WhatsApp group admin replied: 'just use live market data' (screenshot at `docs/data-source-clarification.png`). |
+| Official NSE MCP prices | Connected | CM Market quote is delayed (NSE states ~1–3 minutes); Bhavcopy is EOD. Live mode has no synthetic fallback; if upstream fails, a cached real live snapshot (`SNAPSHOT_CACHED`) is served if available. |
 | Corporate actions | Connected; historical prices remain unadjusted | Corporate actions use the same rolling 3-month range. Suspected >35% discontinuities cause historical replay windows and portfolio metrics to be withheld. |
-| NSE issuer filings and press-release metadata | Connected via official RSS | Live exchange announcements are matched to the selected symbol and linked to original NSE documents. Feed metadata is evidence; linked filing content is not automatically downloaded. Independent journalism and sentiment remain unavailable. |
-| Agents | Deterministic pipeline works; Gemini is optional | Without GEMINI_API_KEY, execution is LOCAL_DETERMINISTIC with 0 external calls. With a valid server-side key and successful requests, four Gemini calls run for Research, Bull, Bear, and Judge. Verify runtime mode before presenting it. |
+| NSE & RBI official RSS feeds | Connected via official RSS | Live NSE issuer announcements (`Online_announcements.xml`) and official RBI RSS (`pressreleases_rss.xml`, `notifications_rss.xml`) are parsed server-side. Independent journalism and sentiment remain `UNAVAILABLE`. |
+| Agents | Deterministic pipeline works; Gemini is optional | Without `GEMINI_API_KEY`, execution is `LOCAL_DETERMINISTIC` with `0` external calls. With a valid server-side key, four Gemini calls run for Research, Bull, Bear, and Judge with `<document>` isolation and citation post-validation. |
 | Forecast | 20-session probability; uncalibrated | Event: stock total return exceeds NIFTY 50 total return over the next 20 trading sessions. Historical price-only replay is not calibration of the live multi-agent pipeline. |
-| Citations and integrity | Source-bound citations and deterministic quarantine | Client trust tiers are ignored; citations resolve within entity-scoped passages. MCP facts include endpoint/tool provenance. |
-| Paper risk | Caps enforced server-side | 20% single-position, 35% sector, 12% drawdown guardrail. Metrics are withheld on suspected unadjusted >35% price discontinuities. |
-| Public final demo | Deployment needs confirmation | localhost:3000 is local only. Use a public URL in final submission only after checking it in a clean external browser. |
+| Citations and integrity | Source-bound citations and deterministic quarantine | Unicode NFKC + zero-width/hidden-HTML normalization, split-passage scanning, EN/Hinglish injection rules, entity-scoped passage resolution, and MCP provenance. |
+| Paper risk | Caps enforced server-side | 8-symbol multi-stock NSE universe across 5 sectors; 20% single-position, 35% sector, 12% drawdown guardrail enforced in code. |
+| Public final demo | Pending final deploy (`<FINAL_PRODUCTION_URL>`) | `vercel.json` (`bom1`, `maxDuration: 30`) and `GET /api/health` are configured; `localhost:3000` is local only until deployed. |
 
 Final status claims must match connected sources, current environment, and observed deployment.
 ---
@@ -132,11 +133,27 @@ Full API documentation: [docs/api-contract.md](docs/api-contract.md).
 ---
 
 ## 11. Deployment Readiness & Public URL Status
-- **Public URL Status:** Not yet deployed (`localhost:3000` is local only, not a judge-accessible public link).
-- **To Deploy (e.g., Vercel or Node 20+ Host):**
-  1. Push `c:\hack` to a Git repository and import into Vercel (or run `npm run build && npm run start`).
+- **Public URL Status:** Pending final deployment — `<FINAL_PRODUCTION_URL>` (`localhost:3000` is local only).
+- **Health Check & Resilience:** `GET /api/health` reports `dataMode`, `runtimeMode`, `nseMcpReachable`, and `serverTime`. `vercel.json` pins region `bom1` (Mumbai, close to NSE endpoints) with `maxDuration: 30` on `app/api/**/*.ts`. If live NSE MCP is temporarily unreachable, `NseMcpProvider` and `/api/portfolio` serve the last-good real snapshot (`SNAPSHOT_CACHED` from memory or `outputs/snapshot.json`) without ever substituting synthetic data.
+- **To Deploy (Vercel or Node 20+ Host):**
+  1. Push this repository to GitHub (`https://github.com/krishnamgupta29/SignalDesk.git`) and import into Vercel (or run `npm run build && npm run start`).
   2. Set server-only env vars in the host dashboard (`.env.example`): `SIGNALDESK_DATA_MODE=live`, `NSE_MCP_BHAVCOPY_URL`, `NSE_MCP_CMMKT_URL`, and optional `GEMINI_API_KEY`.
-  3. **Network & Cold-Start Behavior:** Server requires outbound HTTPS access to `mcp.nseindia.in` (no-auth) and optional `generativelanguage.googleapis.com`. If an upstream endpoint times out (`8s`) or fails, `/api/market` and `/api/portfolio` return `503` without falling back to synthetic data.
+
+---
+
+## 11A. Outputs (`npm run export`)
+Generated by [scripts/export-outputs.mjs](scripts/export-outputs.mjs) against the live NSE MCP pipeline:
+- [outputs/forecasts.json](outputs/forecasts.json) — 20-trading-session forecasts, uncertainty bands, verification counts, endpoints, runtime mode, and disclaimer across the 8-symbol NSE universe.
+- [outputs/forecasts.csv](outputs/forecasts.csv) — Tabular CSV export of the same forecast batch.
+- [outputs/portfolio.json](outputs/portfolio.json) — Multi-stock cap-enforced paper portfolio (20% position / 35% sector / 12% drawdown), Sharpe/drawdown metrics, and stress scenarios.
+- [outputs/snapshot.json](outputs/snapshot.json) — Last-good real NSE MCP market & portfolio snapshot used for `SNAPSHOT_CACHED` resilience.
+
+---
+
+## 11B. Known Limitations
+- **Uncalibrated forecasts:** Quantitative probabilities (`15%–85%`) are an uncalibrated numerical baseline; live out-of-sample calibration requires `N >= 20` resolved pairs (`NOT_ENOUGH_OUTCOMES`).
+- **3-month historical window:** NSE MCP Bhavcopy history uses a rolling 3-month lookback (`~60` trading sessions) and unadjusted closes (`>35%` single-bar jumps trigger metric withholding).
+- **Sentiment unavailable:** No retail social-sentiment feed is integrated (`sentiment: UNAVAILABLE`), and RBI RSS feeds only retain the latest ~10 items per feed.
 
 ---
 
@@ -155,9 +172,10 @@ Full API documentation: [docs/api-contract.md](docs/api-contract.md).
 - **Application Runtime Model:** Runs in `LOCAL_DETERMINISTIC` (`0 LLM call(s)`) when `GEMINI_API_KEY` is unset; runs `GEMINI_API_WITH_GUARD` (`gemini-2.5-flash`, 4 separate role calls gated by deterministic Integrity checks) when `GEMINI_API_KEY` is set on the server.
 
 ## 14. Devfolio Final Submission Checklist
-- [ ] Push `c:\hack` to a public GitHub repository (same repo for Hack2Skill & Devfolio).
-- [ ] Deploy to Vercel / Node 20+ host and record the public deployed URL.
-- [ ] Record working demo video & capture screenshots (Overview, Research MCP Provenance, Forecasts, Shock Lab, Portfolio).
+- [x] Keep a single public GitHub repository (`https://github.com/krishnamgupta29/SignalDesk.git`) for Hack2Skill & Devfolio.
+- [x] Generate reproducible submission artifacts (`npm run export` → `outputs/forecasts.json`, `outputs/forecasts.csv`, `outputs/portfolio.json`).
+- [ ] Deploy to Vercel (`bom1`) and replace `<FINAL_PRODUCTION_URL>` with the verified public URL.
+- [ ] Record working demo video & capture screenshots (Landing `/`, Desk `/desk`, Research MCP Provenance, Forecasts, Shock Lab, Portfolio).
 
 
 

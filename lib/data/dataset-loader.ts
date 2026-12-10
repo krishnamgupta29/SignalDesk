@@ -9,14 +9,48 @@ import { NormalizedMarketRecord } from "@/lib/data/market-provider";
 import { DATA_POLICY, DataSourceMode } from "@/lib/data/provider-policy";
 import { SyntheticDemoProvider } from "@/lib/data/providers/synthetic-demo";
 import { NseMcpProvider } from "@/lib/data/providers/nse-mcp";
-import { UpstoxProvider } from "@/lib/data/providers/upstox";
-import { YahooFinanceIndiaProvider } from "@/lib/data/providers/yahoo-finance";
 import { EntityProfile, SealedOutcomeSample, SourceDocument } from "@/lib/types";
 
 const syntheticProvider = new SyntheticDemoProvider();
 const nseMcpProvider = new NseMcpProvider();
-const yahooProvider = new YahooFinanceIndiaProvider();
-const upstoxProvider = new UpstoxProvider();
+
+function buildDisabledProviderRecord(
+  symbolOrEntityId: string,
+  provider: "yahoo" | "upstox"
+): NormalizedMarketRecord {
+  const cleanSymbol = symbolOrEntityId.trim().toUpperCase();
+  const now = new Date().toISOString();
+  const isUpstox = provider === "upstox";
+  const errorMessage = isUpstox
+    ? "Upstox Developer API v2 is disabled by policy: Upstox prohibits educational and paper-trading platforms from displaying its API market data to users."
+    : "Yahoo Finance is disabled by policy: undocumented chart endpoints are not enabled in SignalDesk.";
+  return {
+    providerName: isUpstox ? "UpstoxDeveloperAPIv2" : "YahooFinanceIndia",
+    providerStatus: "DISABLED_BY_POLICY",
+    mode: "LIVE_PROVIDER",
+    entityId: cleanSymbol,
+    symbol: cleanSymbol,
+    sourceUrl: isUpstox
+      ? "https://upstox.com/developer/api-documentation/"
+      : "https://finance.yahoo.com",
+    sourceIdentifier: `${provider}:${cleanSymbol}`,
+    dataTimestamp: now,
+    retrievalTimestamp: now,
+    exchange: "NSE",
+    timezone: "Asia/Kolkata",
+    currency: "INR",
+    units: "INR_PER_SHARE",
+    dataDelayStatus: "UNAVAILABLE",
+    freshnessDetail: "Disabled by provider policy.",
+    isStale: true,
+    staleReason: errorMessage,
+    lastPrice: null,
+    priceChangePct: null,
+    volatility30dPct: null,
+    priceSeries: [],
+    errorMessage,
+  };
+}
 
 export function getDatasetMetadata() {
   return {
@@ -118,11 +152,8 @@ export async function fetchNormalizedMarketData(
   if (mode === "demo") {
     return syntheticProvider.fetchMarketRecord(symbolOrEntityId);
   }
-  if (preferredLiveProvider === "upstox") {
-    return upstoxProvider.fetchMarketRecord(symbolOrEntityId);
-  }
-  if (preferredLiveProvider === "yahoo") {
-    return yahooProvider.fetchMarketRecord(symbolOrEntityId);
+  if (preferredLiveProvider === "upstox" || preferredLiveProvider === "yahoo") {
+    return buildDisabledProviderRecord(symbolOrEntityId, preferredLiveProvider);
   }
   return nseMcpProvider.fetchMarketRecord(symbolOrEntityId);
 }

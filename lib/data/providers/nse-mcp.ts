@@ -5,6 +5,10 @@ import {
   NormalizedMarketRecord,
 } from "@/lib/data/market-provider";
 import { DATA_POLICY } from "@/lib/data/provider-policy";
+import {
+  getCachedLiveMarketSnapshot,
+  recordGoodLiveMarketSnapshot,
+} from "@/lib/data/snapshot-cache";
 import { PricePoint } from "@/lib/types";
 
 const BHAVCOPY_ALLOWLIST = new Set([
@@ -415,8 +419,13 @@ export class NseMcpProvider implements MarketDataProvider {
         record,
         expiresAt: Date.now() + DATA_POLICY.cacheTtlMs,
       });
+      recordGoodLiveMarketSnapshot(record);
       return record;
     } catch (err) {
+      const cachedSnapshot = getCachedLiveMarketSnapshot(cleanSymbol);
+      if (cachedSnapshot) {
+        return cachedSnapshot;
+      }
       return this.unavailableRecord(
         cleanSymbol,
         retrievalTimestamp,

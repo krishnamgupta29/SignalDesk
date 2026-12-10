@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchNormalizedMarketData } from "@/lib/data/dataset-loader";
 import { DATA_POLICY, DataSourceMode } from "@/lib/data/provider-policy";
 import {
-  buildLivePaperPortfolio,
+  getCachedLivePortfolioSnapshot,
+  recordGoodLivePortfolioSnapshot,
+} from "@/lib/data/snapshot-cache";
+import {
+  buildMultiStockLivePortfolio,
   getPaperPortfolio,
   PAPER_CAPITAL_INR,
   RISK_LIMITS,
@@ -71,6 +75,12 @@ export async function POST(req: NextRequest) {
         provider
       );
       if (market.providerStatus !== "OK") {
+        if (provider === "nse_mcp") {
+          const cachedPort = getCachedLivePortfolioSnapshot();
+          if (cachedPort) {
+            return NextResponse.json(cachedPort, { status: 200 });
+          }
+        }
         return NextResponse.json(
           {
             error: {
@@ -84,7 +94,12 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const livePortfolio = buildLivePaperPortfolio(market, shockAdjustmentPct);
+      const livePortfolio = await buildMultiStockLivePortfolio(
+        market,
+        shockAdjustmentPct,
+        provider
+      );
+      recordGoodLivePortfolioSnapshot(livePortfolio);
       return NextResponse.json(livePortfolio, { status: 200 });
     }
 

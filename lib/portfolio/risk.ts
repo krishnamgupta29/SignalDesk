@@ -1,5 +1,10 @@
-import { getEntities } from "@/lib/data/dataset-loader";
+import { computeQuantitativeForecast } from "@/lib/analysis/forecast";
+import {
+  fetchNormalizedMarketData,
+  getEntities,
+} from "@/lib/data/dataset-loader";
 import { NormalizedMarketRecord } from "@/lib/data/market-provider";
+import { LiveProviderId } from "@/lib/data/provider-policy";
 import {
   EntityProfile,
   PortfolioPosition,
@@ -509,6 +514,298 @@ export function buildLivePaperPortfolio(
       `Default illustrative allocation is ${basePct}% (capped at ${RISK_LIMITS.maxSinglePositionPct}%) so no synthetic demo entities are included.`,
       `Beta (${betaEstimate.toFixed(2)}) and Sharpe/Drawdown are computed from ${market.priceSeries.length} live dated bars vs ^NSEI (Rf=${RISK_LIMITS.riskFreeRateAnnualPct}%).`,
       "Paper portfolio only (₹1,00,000 virtual capital). No real trades or brokerage connection.",
+    ],
+  };
+}
+
+/**
+ * 8-symbol liquid NSE universe across 5 distinct sectors for multi-stock paper portfolio allocation.
+ */
+export const LIVE_PORTFOLIO_UNIVERSE: ReadonlyArray<{
+  symbol: string;
+  sector: string;
+}> = [
+  { symbol: "RELIANCE", sector: "Energy & Telecom" },
+  { symbol: "TCS", sector: "Information Technology" },
+  { symbol: "INFY", sector: "Information Technology" },
+  { symbol: "HDFCBANK", sector: "Financial Services" },
+  { symbol: "ICICIBANK", sector: "Financial Services" },
+  { symbol: "ITC", sector: "Consumer Staples" },
+  { symbol: "SUNPHARMA", sector: "Healthcare" },
+  { symbol: "LT", sector: "Industrials" },
+];
+
+/**
+ * Multi-stock live paper portfolio allocator.
+ * - Fetches live NSE MCP history for the 8-symbol universe (+ selected symbol if outside it),
+ *   tolerating per-symbol failures (never fabricating data).
+ * - Allocates proportionally to forecast edge / inverse volatility (~80% target equity, 20% cash buffer).
+ * - Enforces 20% single-position cap, 35% sector cap, and 12% drawdown guardrail in code.
+ */
+export async function buildMultiStockLivePortfolio(
+  selectedMarket: NormalizedMarketRecord,
+  shockAdjustmentPct = 0,
+  provider: LiveProviderId = "nse_mcp",
+  universeFetcher?: (symbol: string) => Promise<NormalizedMarketRecord>
+): Promise<PortfolioResponseDTO> {
+  const rebalanceNotes: string[] = [];
+  const unavailableSymbols: string[] = [];
+
+  const sectorBySymbol = new Map<string, string>(
+    LIVE_PORTFOLIO_UNIVERSE.map((u) => [u.symbol, u.sector])
+  );
+  const targetSymbols = Array.from(
+    new Set([
+      selectedMarket.symbol.toUpperCase(),
+      ...LIVE_PORTFOLIO_UNIVERSE.map((u) => u.symbol),
+    ])
+  );
+
+  const fetcher =
+    universeFetcher ??
+    ((sym: string) => fetchNormalizedMarketData(sym, "live", provider));
+
+  const records = await Promise.all(
+    targetSymbols.map(async (sym) => {
+      if (sym === selectedMarket.symbol.toUpperCase()) {
+        return { sym, record: selectedMarket };
+      }
+      try {
+        const rec = await fetcher(sym);
+        return { sym, record: rec };
+      } catch {
+        return { sym, record: null };
+      }
+    })
+  );
+
+  const validRecords: Array<{
+    symbol: string;
+    sector: string;
+    record: NormalizedMarketRecord;
+    score: number;
+    beta: number;
+  }> = [];
+
+  for (const item of records) {
+    const rec = item.record;
+    if (!rec || rec.providerStatus !== "OK" || rec.priceSeries.length < 5) {
+      unavailableSymbols.push(item.sym);
+      continue;
+    }
+    const quant = computeQuantitativeForecast({
+      priceSeries: rec.priceSeries,
+      cutoffIso: rec.dataTimestamp,
+      volatilityPct: rec.volatility30dPct,
+      verifiedBullCount: 0,
+      verifiedBearCount: 0,
+    });
+    const vol = Math.max(12, rec.volatility30dPct ?? 22);
+    const edge = Math.max(0.05, (quant.probabilityPct - 25) / 100);
+    const score = edge / (vol / 100);
+    validRecords.push({
+      symbol: item.sym,
+      sector: sectorBySymbol.get(item.sym) ?? `NSE Equity (${item.sym})`,
+      record: rec,
+      score,
+      beta: estimateBetaFromSeries(rec.priceSeries),
+    });
+  }
+
+  if (unavailableSymbols.length > 0) {
+    rebalanceNotes.push(
+      `Unavailable symbols excluded (no fabricated data): ${unavailableSymbols.join(", ")}.`
+    );
+  }
+
+  if (validRecords.length <= 1) {
+    return buildLivePaperPortfolio(selectedMarket, shockAdjustmentPct);
+  }
+
+  const totalScore = validRecords.reduce((acc, r) => acc + r.score, 0);
+  const targetEquityPct = 80;
+  const rawWeights = new Map<string, number>();
+
+  for (const item of validRecords) {
+    let w = totalScore > 0 ? (item.score / totalScore) * targetEquityPct : 10;
+    if (item.symbol === selectedMarket.symbol.toUpperCase()) {
+      w = Math.max(0, w + shockAdjustmentPct);
+    }
+    rawWeights.set(item.symbol, Number(w.toFixed(2)));
+  }
+
+  // 1. Enforce 20% single-position cap
+  for (const item of validRecords) {
+    const w = rawWeights.get(item.symbol) ?? 0;
+    if (w > RISK_LIMITS.maxSinglePositionPct) {
+      rawWeights.set(item.symbol, RISK_LIMITS.maxSinglePositionPct);
+      rebalanceNotes.push(
+        `Capped ${item.symbol} from ${w.toFixed(1)}% to ${RISK_LIMITS.maxSinglePositionPct}% (single-position cap); excess moved to cash.`
+      );
+    }
+  }
+
+  // 2. Enforce 35% sector exposure cap
+  const sectorTotals = new Map<string, number>();
+  for (const item of validRecords) {
+    const w = rawWeights.get(item.symbol) ?? 0;
+    sectorTotals.set(item.sector, (sectorTotals.get(item.sector) ?? 0) + w);
+  }
+  for (const [sector, sum] of sectorTotals.entries()) {
+    if (sum > RISK_LIMITS.maxSectorExposurePct) {
+      const scale = RISK_LIMITS.maxSectorExposurePct / sum;
+      for (const item of validRecords) {
+        if (item.sector === sector) {
+          rawWeights.set(
+            item.symbol,
+            Number(((rawWeights.get(item.symbol) ?? 0) * scale).toFixed(2))
+          );
+        }
+      }
+      rebalanceNotes.push(
+        `Trimmed sector "${sector}" from ${sum.toFixed(1)}% to ${RISK_LIMITS.maxSectorExposurePct}% (sector cap); excess moved to cash.`
+      );
+    }
+  }
+
+  const buildPositionsAndMetrics = (weights: Map<string, number>) => {
+    const positions: PortfolioPosition[] = validRecords.map((item) => {
+      const alloc = Number((weights.get(item.symbol) ?? 0).toFixed(2));
+      return {
+        entityId: item.symbol,
+        displayName: `${item.symbol} (${item.record.exchange})`,
+        sector: item.sector,
+        allocationPct: alloc,
+        paperValueInr: Math.round((PAPER_CAPITAL_INR * alloc) / 100),
+        unrealizedPnlPct: item.record.priceChangePct ?? 0,
+        betaEstimate: item.beta,
+      };
+    });
+    const totalEquity = positions.reduce((acc, p) => acc + p.allocationPct, 0);
+    const cashPct = Number(Math.max(0, 100 - totalEquity).toFixed(2));
+    const entityWrappers: EntityProfile[] = validRecords.map((item) => ({
+      id: item.symbol,
+      displayName: item.symbol,
+      sector: item.sector,
+      sectorHi: item.sector,
+      summary: "",
+      summaryHi: "",
+      lastPrice: item.record.lastPrice ?? 0,
+      priceChangePct: item.record.priceChangePct ?? 0,
+      benchmarkChangePct: 0,
+      volatility30dPct: item.record.volatility30dPct ?? 0,
+      priceSeries: item.record.priceSeries,
+    }));
+    const metrics = computePortfolioSeriesMetrics(
+      positions,
+      entityWrappers,
+      cashPct
+    );
+    return { positions, cashPct, metrics };
+  };
+
+  let { positions, cashPct, metrics } = buildPositionsAndMetrics(rawWeights);
+
+  // 3. Enforce 12% historical drawdown guardrail if breached
+  if (
+    metrics.available &&
+    metrics.maxDrawdownPct !== null &&
+    Math.abs(metrics.maxDrawdownPct) > RISK_LIMITS.maxDrawdownLimitPct
+  ) {
+    const ddScale =
+      RISK_LIMITS.maxDrawdownLimitPct / Math.abs(metrics.maxDrawdownPct);
+    for (const item of validRecords) {
+      rawWeights.set(
+        item.symbol,
+        Number(((rawWeights.get(item.symbol) ?? 0) * ddScale).toFixed(2))
+      );
+    }
+    ({ positions, cashPct, metrics } = buildPositionsAndMetrics(rawWeights));
+    rebalanceNotes.push(
+      `Scaled equity weights by ${ddScale.toFixed(2)}x to keep historical drawdown within ${RISK_LIMITS.maxDrawdownLimitPct}% guardrail.`
+    );
+  }
+
+  const finalSectorTotals = new Map<string, number>();
+  for (const p of positions) {
+    finalSectorTotals.set(
+      p.sector,
+      Number(((finalSectorTotals.get(p.sector) ?? 0) + p.allocationPct).toFixed(2))
+    );
+  }
+  const sectorExposures = Array.from(finalSectorTotals.entries()).map(
+    ([sector, pct]) => ({
+      sector,
+      pct,
+      breachesCap: pct > RISK_LIMITS.maxSectorExposurePct,
+    })
+  );
+
+  const selectedPos =
+    positions.find((p) => p.entityId === selectedMarket.symbol.toUpperCase()) ??
+    positions[0];
+  const weightedBeta = positions.reduce(
+    (acc, p) => acc + (p.allocationPct / 100) * p.betaEstimate,
+    0
+  );
+  const cashInr = Math.round((PAPER_CAPITAL_INR * cashPct) / 100);
+
+  const stressScenarios: StressScenario[] = [
+    {
+      id: "STRESS-LIVE-BENCH-15",
+      name: "Broad Market -15% Correction (Illustrative)",
+      nameHi: "बाज़ार में -15% की गिरावट (उदाहरणात्मक)",
+      description: `Applies -15% market shock scaled by portfolio weighted beta (${weightedBeta.toFixed(2)}); ${cashPct}% cash cushions drawdown.`,
+      estimatedPortfolioImpactPct: Number((-15 * weightedBeta).toFixed(2)),
+      estimatedDrawdownPct: Number((15 * weightedBeta).toFixed(2)),
+      breachesDrawdownLimit: 15 * weightedBeta > RISK_LIMITS.maxDrawdownLimitPct,
+      formulaNote: `Impact = -15% × Portfolio Beta (${weightedBeta.toFixed(2)})`,
+    },
+    {
+      id: "STRESS-LIVE-ENTITY-25",
+      name: `Selected-Symbol -25% Shock (${selectedPos.entityId})`,
+      nameHi: `चयनित शेयर में -25% झटका (${selectedPos.entityId})`,
+      description: `Tests single-stock concentration if ${selectedPos.entityId} drops 25% while other holdings and ${cashPct}% cash hold.`,
+      estimatedPortfolioImpactPct: Number(
+        (-25 * (selectedPos.allocationPct / 100)).toFixed(2)
+      ),
+      estimatedDrawdownPct: Number(
+        (25 * (selectedPos.allocationPct / 100)).toFixed(2)
+      ),
+      breachesDrawdownLimit:
+        25 * (selectedPos.allocationPct / 100) > RISK_LIMITS.maxDrawdownLimitPct,
+      formulaNote: `Impact = -25% × Position Weight (${selectedPos.allocationPct}%)`,
+    },
+    {
+      id: "STRESS-LIVE-TAIL-25",
+      name: "Severe -25% Market Drawdown (Tail Stress)",
+      nameHi: "गंभीर -25% बाज़ार गिरावट (टेल स्ट्रेस)",
+      description:
+        "Checks whether the 12% paper drawdown guardrail would be breached in a severe selloff.",
+      estimatedPortfolioImpactPct: Number((-25 * weightedBeta).toFixed(2)),
+      estimatedDrawdownPct: Number((25 * weightedBeta).toFixed(2)),
+      breachesDrawdownLimit: 25 * weightedBeta > RISK_LIMITS.maxDrawdownLimitPct,
+      formulaNote: `Impact = -25% × Portfolio Beta (${weightedBeta.toFixed(2)})`,
+    },
+  ];
+
+  return {
+    portfolioMode: "LIVE_PROVIDER",
+    providerName: selectedMarket.providerName,
+    paperCapitalInr: PAPER_CAPITAL_INR,
+    policy: RISK_LIMITS,
+    positions,
+    cashPct,
+    cashInr,
+    sectorExposures,
+    stressScenarios,
+    rebalanceNotes,
+    measuredSeriesMetrics: metrics,
+    assumptions: [
+      `Multi-stock live paper portfolio across ${positions.length} NSE symbols (${selectedMarket.providerName}, ${selectedMarket.dataDelayStatus}) + ${cashPct}% cash.`,
+      "Weights allocated by quantitative forecast edge / inverse 30D volatility, then capped at 20% single position, 35% sector, and 12% drawdown guardrail.",
+      `Sharpe and max drawdown computed from ${metrics.periodsCount} aligned dated EOD bars vs ^NSEI (Rf=${RISK_LIMITS.riskFreeRateAnnualPct}%).`,
+      "Paper portfolio only (₹1,00,000 virtual capital). Education only; not investment advice.",
     ],
   };
 }

@@ -344,7 +344,25 @@ export function ShockLabView({
             </span>
           </div>
 
-          <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3.5 text-xs space-y-1.5">
+          <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3.5 text-xs space-y-2">
+            {analysis.forecastHistory.length >= 2 && (() => {
+              const prevFc =
+                analysis.forecastHistory[analysis.forecastHistory.length - 2];
+              const currFc = analysis.forecast;
+              const delta = currFc.probabilityPct - prevFc.probabilityPct;
+              return (
+                <div className="flex flex-wrap items-center gap-3 border-b border-[#1B2230] pb-2 font-mono text-[11px] tabular-nums">
+                  <span className="text-slate-400">
+                    Before: {prevFc.probabilityPct}% (±{prevFc.uncertaintyBandPct}%)
+                  </span>
+                  <span className="text-slate-500">→</span>
+                  <span className="font-semibold text-[#60A5FA]">
+                    After: {currFc.probabilityPct}% (±{currFc.uncertaintyBandPct}%) (
+                    {delta >= 0 ? `+${delta}%` : `${delta}%`})
+                  </span>
+                </div>
+              );
+            })()}
             <div className="font-medium text-white">
               Trigger: {analysis.forecast.triggerLabel}
             </div>
@@ -355,6 +373,31 @@ export function ShockLabView({
                   : analysis.forecast.whyItChanged
                 : "Baseline active. Submit a scenario above to inspect backend quarantine or forecast diffs."}
             </p>
+            {(() => {
+              const feedClaims = analysis.claims.filter(
+                (c) =>
+                  c.documentId.startsWith("DOC-FEED-") ||
+                  c.documentId.startsWith("DOC-ATTACHED-QUOTE-") ||
+                  c.documentId.startsWith("DOC-CORROBORATED-") ||
+                  c.documentId.startsWith("DOC-RBI-POLICY-")
+              );
+              if (feedClaims.length === 0) return null;
+              return (
+                <div className="border-t border-[#1B2230] pt-2 space-y-1">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Claims Added / Updated ({feedClaims.length})
+                  </div>
+                  {feedClaims.map((c) => (
+                    <div key={c.id} className="text-[11px] text-slate-300">
+                      <span className="font-mono text-[#60A5FA]">
+                        [{c.verificationStatus}]
+                      </span>{" "}
+                      <span className="capitalize">{c.role}:</span> {c.claimText}
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
 
           {analysis.quarantinedCount > 0 && (

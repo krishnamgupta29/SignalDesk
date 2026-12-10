@@ -33,21 +33,35 @@ import {
 } from "@/lib/types";
 
 /**
- * Distinct Bull Analyst signals: operational growth, capacity, backlog, resilience.
+ * Distinct Bull Analyst categorised signals: growth, margin expansion, deleveraging,
+ * guidance/beats, order wins, governance strength, and relative price outperformance.
  */
 const BULL_PATTERNS: RegExp[] = [
-  /\b(rose|grew|expansion|commissioned|capacity|backlog|contracts|utilisation|improved|recovery|beat|surplus)\b/i,
-  /\b(new\s+retail|order\s+book|lowered\s+unit\s+debt)\b/i,
+  // Growth & capacity
+  /\b(rose|grew|growth|expansion|commissioned|capacity|utilisation|improved|recovery|surplus)\b/i,
+  // Margin expansion & deleveraging
+  /\b(margin\s+expansion|lowered\s+unit\s+debt|deleverag|debt\s+reduction|free\s+cash\s+flow)\b/i,
+  // Order wins & guidance beat
+  /\b(new\s+retail|order\s+book|order\s+win|contract\s+win|contracts|backlog|beat|raised\s+guidance)\b/i,
+  // Governance & relative price strength
+  /\b(outperformed\s+nifty|contained\s+30d\s+dispersion|near\s+3m\s+high|positive\s+5d\s+momentum|board\s+approved\s+buyback)\b/i,
 ];
 
 /**
- * Distinct Bear Analyst signals: margin squeeze, cost inflation, leverage, competition, FX/destocking.
- * Intentionally distinct from Bull patterns (not the same list with opposite labels).
+ * Distinct Bear Analyst categorised signals: margin squeeze, leverage/debt, guidance cuts,
+ * regulatory/litigation, governance concerns, and relative price underperformance.
  */
 const BEAR_PATTERNS: RegExp[] = [
-  /\b(narrowed|compressed|compress|lag|inflation|competing|destocking|volatility|downgrade|delay|penalty)\b/i,
-  /\b(pass-through\s+lag|lease\s+amortisation|fx\s+risk|export\s+realisation|limit\s+near-term)\b/i,
-  /-\d+(\.\d+)?%/,
+  // Margin & cost pressure
+  /\b(narrowed|compressed|compress|lag|inflation|margin\s+squeeze|input\s+cost|destocking|pricing\s+pressure|pass-through\s+lag|lease\s+amortisation|fx\s+risk|export\s+realisation)\b/i,
+  // Debt & leverage
+  /\b(higher\s+leverage|debt\s+burden|interest\s+coverage\s+fell|working\s+capital\s+strain|borrowing\s+cost)\b/i,
+  // Guidance cut & competitive / demand headwind
+  /\b(cut\s+guidance|missed\s+estimates|demand\s+slowdown|competing|competition|market\s+share\s+loss|downgrade|delay|limit\s+near-term)\b/i,
+  // Regulatory, governance & litigation
+  /\b(penalty|regulatory\s+penalty|sebi\s+notice|show[- ]cause|litigation|lawsuit|auditor\s+resign|promoter\s+pledge|governance\s+concern)\b/i,
+  // Relative price weakness & volatility risk
+  /\b(underperformed\s+nifty|elevated\s+annualised\s+volatility|below\s+3m\s+high|downside\s+drawdown\s+risk|negative\s+5d\s+momentum|declined|volatility\s+risk)\b/i,
 ];
 
 function summarizeSentence(
@@ -561,6 +575,94 @@ function assembleAnalysis(params: {
 }
 
 /**
+ * Generates deterministic MarketData passages from real price history bars
+ * so Bull and Bear analysts have concrete, resolvable technical/return evidence in live mode.
+ */
+function buildLiveMarketDataPassages(
+  symbol: string,
+  priceSeries: PricePoint[],
+  volatility30dPct: number | null,
+  corporateActionNote?: string
+): Array<{ id: string; label: string; text: string }> {
+  const passages: Array<{ id: string; label: string; text: string }> = [];
+  if (priceSeries.length < 2) {
+    return [
+      {
+        id: "P1",
+        label: "get_stock_history Summary",
+        text: `${symbol} has insufficient historical bars (${priceSeries.length}) for trailing return comparison. ${corporateActionNote ?? ""}`.trim(),
+      },
+    ];
+  }
+
+  const latest = priceSeries[priceSeries.length - 1];
+  const calcSpread = (lookback: number) => {
+    const idx = Math.max(0, priceSeries.length - 1 - lookback);
+    const base = priceSeries[idx];
+    if (!base || base.close <= 0 || base.benchmark <= 0) return null;
+    const stockRet = ((latest.close - base.close) / base.close) * 100;
+    const benchRet =
+      ((latest.benchmark - base.benchmark) / base.benchmark) * 100;
+    return {
+      bars: priceSeries.length - 1 - idx,
+      stockRet,
+      benchRet,
+      spread: stockRet - benchRet,
+    };
+  };
+
+  const s20 = calcSpread(20);
+  const s60 = calcSpread(60);
+  const primarySpread = s20?.spread ?? s60?.spread ?? 0;
+  const s20Text = s20
+    ? `20-session return ${s20.stockRet >= 0 ? "+" : ""}${s20.stockRet.toFixed(2)}% vs NIFTY 50 ${s20.benchRet >= 0 ? "+" : ""}${s20.benchRet.toFixed(2)}% (${s20.spread >= 0 ? "+" : ""}${s20.spread.toFixed(2)}% spread)`
+    : "20-session spread N/A";
+  const s60Text = s60
+    ? `${s60.bars}-session return ${s60.stockRet >= 0 ? "+" : ""}${s60.stockRet.toFixed(2)}% vs NIFTY 50 ${s60.benchRet >= 0 ? "+" : ""}${s60.benchRet.toFixed(2)}% (${s60.spread >= 0 ? "+" : ""}${s60.spread.toFixed(2)}% spread)`
+    : "";
+
+  passages.push({
+    id: "P1",
+    label: "Trailing 20/60-Session Return vs NIFTY 50",
+    text: `${symbol} ${primarySpread >= 0 ? "outperformed NIFTY 50" : "underperformed NIFTY 50"} over recent sessions: ${s20Text}${s60Text ? `; ${s60Text}` : ""}.`,
+  });
+
+  if (volatility30dPct !== null && Number.isFinite(volatility30dPct)) {
+    const isHighVol = volatility30dPct >= 28;
+    passages.push({
+      id: "P2",
+      label: "30D Annualised Volatility",
+      text: `${symbol} shows ${isHighVol ? "elevated annualised volatility" : "contained 30D dispersion"} of ${volatility30dPct.toFixed(2)}% across ${priceSeries.length} EOD bars${isHighVol ? ", indicating downside drawdown risk" : ", supporting price stability"}.`,
+    });
+  }
+
+  const closes = priceSeries.map((p) => p.close).filter((c) => c > 0);
+  if (closes.length >= 2) {
+    const high = Math.max(...closes);
+    const low = Math.min(...closes);
+    const distHighPct = ((latest.close - high) / high) * 100;
+    const distLowPct = ((latest.close - low) / low) * 100;
+    const isNearHigh = distHighPct >= -8;
+    passages.push({
+      id: "P3",
+      label: "Distance from 3M High-Low Range",
+      text: `${symbol} closed at ₹${latest.close.toFixed(2)}, ${isNearHigh ? "near 3M high" : "below 3M high"} (${distHighPct.toFixed(2)}% from ₹${high.toFixed(2)} high, +${distLowPct.toFixed(2)}% above ₹${low.toFixed(2)} low).`,
+    });
+  }
+
+  const s5 = calcSpread(5);
+  if (s5) {
+    passages.push({
+      id: "P4",
+      label: "5-Session Short-Term Price Trend",
+      text: `${symbol} short-term 5-session move shows ${s5.stockRet >= 0 ? "positive 5d momentum" : "negative 5d momentum"} (${s5.stockRet >= 0 ? "+" : ""}${s5.stockRet.toFixed(2)}%). ${corporateActionNote ?? ""}`.trim(),
+    });
+  }
+
+  return passages;
+}
+
+/**
  * Synchronous deterministic entrypoint preserved for SSR (app/page.tsx).
  */
 export function analyzeEntity(
@@ -692,13 +794,12 @@ export async function analyzeEntityAsync(params: {
                 sourceTimestamp: marketRecord.dataTimestamp,
               },
               isUserInjected: false,
-              passages: [
-                {
-                  id: "P1",
-                  label: "get_stock_history & get_corporate_actions Summary",
-                  text: `${marketRecord.symbol} lookback return=${marketRecord.priceChangePct !== null ? `${marketRecord.priceChangePct >= 0 ? "+" : ""}${marketRecord.priceChangePct.toFixed(2)}%` : "N/A"}, 30D annualised volatility=${marketRecord.volatility30dPct?.toFixed(2) ?? "N/A"}% across ${marketRecord.priceSeries.length} EOD bars. ${marketRecord.corporateActionNote ?? ""}`.trim(),
-                },
-              ],
+              passages: buildLiveMarketDataPassages(
+                marketRecord.symbol,
+                marketRecord.priceSeries,
+                marketRecord.volatility30dPct,
+                marketRecord.corporateActionNote
+              ),
             },
           ]
         : [

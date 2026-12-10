@@ -1,5 +1,5 @@
 {
-  "name": "hack",
+  "name": "signaldesk",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/invariants.test.mjs"
+    "test": "node --test tests/invariants.test.mjs",
+    "export": "node scripts/export-outputs.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

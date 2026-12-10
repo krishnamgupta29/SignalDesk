@@ -49,7 +49,7 @@ export const DATA_POLICY = {
   allowUnofficialYahoo: false,
 
   requestTimeoutMs: 8000,
-  maxRetries: 1,
+  maxRetries: 2,
   maxMcpResponseBytes: 512 * 1024, // 512 KB cap
   cacheTtlMs: 5 * 60 * 1000,
   staleThresholdMs: 24 * 60 * 60 * 1000,
