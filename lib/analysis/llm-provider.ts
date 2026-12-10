@@ -49,7 +49,6 @@ async function callGeminiJson<T>(
     generationConfig: {
       responseMimeType: "application/json",
       temperature: 0.2,
-      thinkingConfig: { thinkingBudget: 0 },
     },
   });
 
