@@ -1,23 +1,35 @@
 @import "tailwindcss";
 
+:root {
+  --ink: #07090c;
+  --ink-2: #0d1318;
+  --teal-deep: #0e3b3a;
+  --bone: #f2ebdd;
+  --saffron: #ffb020;
+  --signal-cyan: #6ee7d8;
+  --danger: #ff5a4e;
+}
+
 @theme inline {
-  --font-sans: var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
+  --font-sans: var(--font-geist-sans), var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-instrument-serif), Georgia, Cambria, serif;
 }
 
 @layer base {
   html {
     color-scheme: dark;
+    overflow-x: clip;
   }
 
   body {
-    background-color: #0b0e14;
-    color: #f3f4f6;
+    background-color: var(--ink);
+    color: var(--bone);
+    overflow-x: clip;
   }
 
   :focus-visible {
-    outline: 2px solid #60a5fa;
+    outline: 2px solid var(--saffron);
     outline-offset: 2px;
   }
 }
@@ -26,13 +38,103 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes sd-grid-drift {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 64px 64px, 64px 64px;
+  }
+}
+
+@keyframes sd-mesh-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-2%, 1.5%, 0) scale(1.04);
+  }
+}
+
+@keyframes sd-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.sd-layered-grid {
+  background-image:
+    linear-gradient(to right, rgba(242, 235, 221, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 235, 221, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: sd-grid-drift 42s linear infinite;
+}
+
+.sd-mesh-glow {
+  background:
+    radial-gradient(ellipse 52% 45% at 18% 22%, rgba(14, 59, 58, 0.34), transparent 70%),
+    radial-gradient(ellipse 46% 40% at 84% 78%, rgba(255, 176, 32, 0.11), transparent 72%);
+  animation: sd-mesh-drift 18s ease-in-out infinite;
+}
+
+.sd-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+.sd-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sd-marquee 26s linear infinite;
+}
+
+.sd-marquee-track-rev {
+  display: flex;
+  width: max-content;
+  animation: sd-marquee 30s linear infinite reverse;
+}
+
+.sd-scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sd-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes desk-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.desk-panel-in {
+  animation: desk-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sd-layered-grid,
+  .sd-mesh-glow,
+  .sd-marquee-track,
+  .sd-marquee-track-rev,
+  .desk-panel-in {
+    animation: none !important;
+    transform: none !important;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

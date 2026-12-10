@@ -43,11 +43,11 @@ export function EvidenceDrawer({
       aria-modal="true"
       aria-label="Source Citation & Passage Inspector"
     >
-      <div className="flex h-full w-full max-w-lg flex-col border-l border-[#1B2230] bg-[#121722] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#1B2230] px-5 py-4">
+      <div className="flex h-full w-full max-w-lg flex-col border-l border-[#F2EBDD]/14 bg-[#0D1318] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#F2EBDD]/12 px-5 py-4">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#60A5FA]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold tracking-tight text-white">
+            <FileText className="h-4 w-4 text-[#6EE7D8]" aria-hidden="true" />
+            <h2 className="font-serif text-lg font-normal tracking-tight text-[#F2EBDD]">
               {lang === "hi"
                 ? "स्रोत उद्धरण और गद्यांश निरीक्षक"
                 : "Source Citation & Passage Inspector"}
@@ -57,7 +57,7 @@ export function EvidenceDrawer({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-slate-400 hover:bg-[#1B2230] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#60A5FA]"
+            className="p-1.5 text-[#F2EBDD]/70 hover:bg-[#07090C] hover:text-[#FFB020] focus:outline-none focus:ring-2 focus:ring-[#FFB020]"
             aria-label="Close evidence inspector"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -67,16 +67,16 @@ export function EvidenceDrawer({
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
           <div className="flex flex-wrap items-center gap-2">
             <VerificationBadge status={claim.verificationStatus} lang={lang} />
-            <span className="rounded-md border border-[#1B2230] bg-[#0E131D] px-2 py-0.5 text-xs font-medium text-slate-300 capitalize">
+            <span className="border border-[#F2EBDD]/14 bg-[#07090C] px-2 py-0.5 font-mono text-[11px] text-[#F2EBDD]/80 capitalize">
               Role: {claim.role} Analyst
             </span>
-            <span className="rounded-md border border-[#1B2230] bg-[#0E131D] px-2 py-0.5 text-xs font-medium text-slate-300">
+            <span className="border border-[#F2EBDD]/14 bg-[#07090C] px-2 py-0.5 font-mono text-[11px] text-[#F2EBDD]/80">
               Confidence: {claim.confidence}
             </span>
           </div>
 
           {claim.verificationStatus !== "Verified" && (
-            <div className="rounded-lg border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-3 text-xs text-[#FBBF24] flex items-start gap-2">
+            <div className="border border-[#FFB020]/40 bg-[#FFB020]/10 p-3 text-xs text-[#FFB020] flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 {lang === "hi"
@@ -86,89 +86,89 @@ export function EvidenceDrawer({
             </div>
           )}
 
-          <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-4">
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <div className="border border-[#F2EBDD]/14 bg-[#07090C] p-4">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#F2EBDD]/60">
               Structured Claim
             </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#F3F4F6]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[#F2EBDD]">
               {claim.claimText}
             </p>
             {claim.rationale && (
-              <p className="mt-2 text-xs text-slate-400">{claim.rationale}</p>
+              <p className="mt-2 text-xs text-[#F2EBDD]/65">{claim.rationale}</p>
             )}
           </div>
 
-          <div className="space-y-2 rounded-lg border border-[#60A5FA]/30 bg-[#60A5FA]/5 p-4">
+          <div className="space-y-2 border border-[#6EE7D8]/30 bg-[#0E3B3A]/25 p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#60A5FA]">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#6EE7D8]">
                 Exact Quoted Source Passage
               </span>
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs text-[#F2EBDD]/65">
                 {claim.documentId} · {claim.passageId}
               </span>
             </div>
-            <blockquote className="border-l-2 border-[#60A5FA] pl-3 text-sm leading-relaxed text-slate-100">
+            <blockquote className="border-l-2 border-[#FFB020] pl-3 text-sm leading-relaxed text-[#F2EBDD]">
               “{claim.quotedPassage}”
             </blockquote>
           </div>
 
-          <div className="space-y-2.5 rounded-lg border border-[#1B2230] bg-[#0E131D] p-4 text-xs">
-            <div className="font-semibold uppercase tracking-wider text-slate-400">
+          <div className="space-y-2.5 border border-[#F2EBDD]/14 bg-[#07090C] p-4 text-xs">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F2EBDD]/65">
               Document Provenance
             </div>
-            <div className="grid grid-cols-[110px_1fr] gap-y-2 text-slate-300">
-              <span className="text-slate-400">Citation ID</span>
-              <span className="font-mono text-[#60A5FA]">
+            <div className="grid grid-cols-[110px_1fr] gap-y-2 text-[#F2EBDD]/85">
+              <span className="text-[#F2EBDD]/60">Citation ID</span>
+              <span className="font-mono text-[#FFB020]">
                 {claim.documentId} · {claim.passageId}
               </span>
-              <span className="text-slate-400">Title</span>
+              <span className="text-[#F2EBDD]/60">Title</span>
               <span>{claim.documentTitle ?? "Source Document"}</span>
-              <span className="text-slate-400">Origin</span>
+              <span className="text-[#F2EBDD]/60">Origin</span>
               <span>{claim.documentOrigin ?? "Backend Source Store"}</span>
               {claim.sourceUrl && (
                 <>
-                  <span className="text-slate-400">Source URL</span>
-                  <span className="font-mono text-[11px] break-all text-[#60A5FA]">
+                  <span className="text-[#F2EBDD]/60">Source URL</span>
+                  <span className="font-mono text-[11px] break-all text-[#6EE7D8]">
                     {claim.sourceUrl}
                   </span>
                 </>
               )}
-              <span className="text-slate-400">Claim Type</span>
+              <span className="text-[#F2EBDD]/60">Claim Type</span>
               <span>
                 {claim.claimType === "INFERENCE"
                   ? "Inference"
                   : "Sourced Fact"}
               </span>
-              <span className="text-slate-400">Trust Tier</span>
+              <span className="text-[#F2EBDD]/60">Trust Tier</span>
               <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#34D399]" />
+                <ShieldCheck className="h-3.5 w-3.5 text-[#6EE7D8]" aria-hidden="true" />
                 {claim.trustTier ?? "Primary"}
               </span>
-              <span className="text-slate-400">Topic</span>
+              <span className="text-[#F2EBDD]/60">Topic</span>
               <span>{claim.topic}</span>
-              <span className="text-slate-400">Timestamp</span>
+              <span className="text-[#F2EBDD]/60">Timestamp</span>
               <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                <Clock className="h-3.5 w-3.5 text-[#F2EBDD]/60" aria-hidden="true" />
                 {claim.sourceTimestamp}
               </span>
             </div>
           </div>
 
           {claim.mcpProvenance && (
-            <div className="space-y-2 rounded-lg border border-[#1B2230] bg-[#0E131D] p-4 text-xs">
-              <div className="font-semibold uppercase tracking-wider text-slate-400">
+            <div className="space-y-2 border border-[#F2EBDD]/14 bg-[#07090C] p-4 text-xs">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F2EBDD]/65">
                 Structured MCP Tool Provenance
               </div>
-              <div className="grid grid-cols-[110px_1fr] gap-y-1.5 text-slate-300 font-mono text-[11px]">
-                <span className="font-sans text-slate-400">Endpoint</span>
-                <span className="break-all text-[#60A5FA]">
+              <div className="grid grid-cols-[110px_1fr] gap-y-1.5 text-[#F2EBDD]/85 font-mono text-[11px]">
+                <span className="font-sans text-[#F2EBDD]/60">Endpoint</span>
+                <span className="break-all text-[#6EE7D8]">
                   {claim.mcpProvenance.endpoint}
                 </span>
-                <span className="font-sans text-slate-400">Tool Name</span>
+                <span className="font-sans text-[#F2EBDD]/60">Tool Name</span>
                 <span>{claim.mcpProvenance.toolName}</span>
-                <span className="font-sans text-slate-400">Args</span>
+                <span className="font-sans text-[#F2EBDD]/60">Args</span>
                 <span>{JSON.stringify(claim.mcpProvenance.requestArgs)}</span>
-                <span className="font-sans text-slate-400">Retrieved At</span>
+                <span className="font-sans text-[#F2EBDD]/60">Retrieved At</span>
                 <span>{claim.mcpProvenance.retrievedAt}</span>
               </div>
             </div>

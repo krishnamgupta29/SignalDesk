@@ -1,157 +1,226 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ShieldCheck, Database, Scale, Gavel, Compass } from "lucide-react";
+import { RevealHeadline, SectionAtmosphere } from "./RevealHeadline";
+import { ProcessStepVisual } from "./ProcessStepVisuals";
 
 const STEPS = [
   {
     num: "01",
     title: "Integrity Gate",
-    badge: "Runs first",
-    badgeTone: "text-[#A62C2B] border-[#A62C2B]/30 bg-[#A62C2B]/8",
     description:
-      "Prompt injections, forged exchange notices, and uncorroborated rumours are quarantined before synthesis. User-entered text stays SocialUnverified.",
-    icon: ShieldCheck,
+      "Prompt injections, forged exchange notices, and uncorroborated rumours are quarantined before synthesis.",
+    detail: "Unicode NFKC + hidden HTML scan + split-passage detection",
   },
   {
     num: "02",
     title: "Research",
-    badge: "Source-tagged",
-    badgeTone: "text-[#4B5CC4] border-[#4B5CC4]/30 bg-[#4B5CC4]/8",
     description:
-      "Gathers NSE MCP delayed quotes (1–3 min), Bhavcopy EOD history, and official NSE/RBI RSS metadata with retrieval timestamps.",
-    icon: Database,
+      "Pulls NSE MCP delayed quotes (1–3 min), Bhavcopy EOD history, and official NSE/RBI RSS metadata.",
+    detail: "Server-only allowlisted MCP tools & official RSS XML",
   },
   {
     num: "03",
     title: "Bull / Bear Debate",
-    badge: "Opposing views",
-    badgeTone: "text-[#146C43] border-[#146C43]/30 bg-[#146C43]/8",
     description:
-      "Two separate analytical roles argue the strongest evidence-backed upside and downside cases without inventing external facts.",
-    icon: Scale,
+      "Two separate analytical roles argue the strongest evidence-backed upside and downside cases.",
+    detail: "Distinct categorised patterns & optional parallel LLM calls",
   },
   {
     num: "04",
     title: "Judge Synthesis",
-    badge: "Citation-checked",
-    badgeTone: "text-[#12231C] border-[#12231C]/25 bg-[#12231C]/5",
     description:
-      "Reconciles disagreement, keeps unresolved questions visible, and drops or downgrades any claim whose passage cannot be resolved.",
-    icon: Gavel,
+      "Reconciles disagreement, keeps unresolved questions visible, and drops any uncited claim.",
+    detail: "Post-validated via resolvePassageForEntity()",
   },
   {
     num: "05",
     title: "Probabilistic Forecast",
-    badge: "20 trading sessions",
-    badgeTone: "text-[#C96A1B] border-[#C96A1B]/35 bg-[#C96A1B]/10",
     description:
-      "Commits to a bounded 15%–85% outperformance probability vs benchmark with an uncertainty band — never false certainty or guaranteed returns.",
-    icon: Compass,
+      "Commits to a bounded 15%–85% outperformance probability vs NIFTY 50 over 20 trading sessions.",
+    detail: "Pure numerical baseline — never invented by an LLM",
   },
 ];
 
 export function ProcessSequence() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(() => {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window === "undefined") return false;
-    return (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      typeof IntersectionObserver === "undefined"
-    );
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
 
   useEffect(() => {
-    if (visible) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMq = () => setReducedMotion(mq.matches);
+    mq.addEventListener("change", onMq);
+
+    if (mq.matches) {
+      return () => mq.removeEventListener("change", onMq);
+    }
+
+    let rafId = 0;
+    const updateStepFromScroll = () => {
+      rafId = 0;
+      const el = sectionRef.current;
+      if (!el) return;
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const raw = (window.scrollY - el.offsetTop) / scrollable;
+      const p = Math.max(0, Math.min(0.9999, raw));
+      const idx = Math.min(STEPS.length - 1, Math.floor(p * STEPS.length));
+      setActiveIdx((prev) => (prev === idx ? prev : idx));
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateStepFromScroll);
+    };
+
+    updateStepFromScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      mq.removeEventListener("change", onMq);
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  function jumpToStep(idx: number) {
     const el = sectionRef.current;
     if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    const targetY =
+      el.offsetTop + (idx / STEPS.length) * scrollable + 12;
+    window.scrollTo({
+      top: targetY,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }
+
+  if (reducedMotion) {
+    return (
+      <section
+        id="how-it-works"
+        aria-labelledby="process-heading"
+        className="relative overflow-hidden border-t border-[#F2EBDD]/12 bg-[#0D1318] py-16 sm:py-24"
+      >
+        <SectionAtmosphere />
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-8">
+          <RevealHeadline
+            id="process-heading"
+            eyebrow="01 · Research Pipeline"
+            eyebrowColor="text-[#FFB020]"
+            prefix="From noise to a"
+            highlight="reasoned view"
+          />
+          <ol className="mt-10 space-y-6">
+            {STEPS.map((step, idx) => (
+              <li
+                key={step.num}
+                className="grid gap-6 border border-[#F2EBDD]/14 bg-[#07090C] p-6 lg:grid-cols-12 lg:items-center"
+              >
+                <div className="lg:col-span-6">
+                  <div className="font-mono text-xs text-[#FFB020]">
+                    {step.num} / 05
+                  </div>
+                  <h3 className="mt-2 font-serif text-2xl text-[#F2EBDD]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#F2EBDD]/80">
+                    {step.description}
+                  </p>
+                  <p className="mt-3 font-mono text-[11px] text-[#6EE7D8]">
+                    {step.detail}
+                  </p>
+                </div>
+                <div className="lg:col-span-6">
+                  <ProcessStepVisual stepIndex={idx} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
     );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [visible]);
+  }
+
+  const step = STEPS[activeIdx];
 
   return (
     <section
       id="how-it-works"
       ref={sectionRef}
       aria-labelledby="process-heading"
-      className="border-t border-[#DCD5C6] py-16 sm:py-24"
+      className="relative h-[520vh] border-t border-[#F2EBDD]/12 bg-[#0D1318]"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#4B5CC4]">
-              01 · Research Pipeline
-            </p>
-            <h2
+      <div className="sticky top-0 flex h-screen w-full flex-col justify-center overflow-hidden">
+        <SectionAtmosphere />
+
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 sm:px-8">
+          <div className="mb-6 sm:mb-10">
+            <RevealHeadline
               id="process-heading"
-              className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#12231C] sm:text-4xl"
-            >
-              From noise to a reasoned view
-            </h2>
+              eyebrow="01 · Research Pipeline"
+              eyebrowColor="text-[#FFB020]"
+              prefix="From noise to a"
+              highlight="reasoned view"
+            />
           </div>
-          <p className="text-sm leading-relaxed text-[#3B4D44] lg:col-span-5">
-            Every input passes through deterministic trust checks before an
-            analyst role can cite it. Manipulated or unverified claims are
-            isolated rather than treated as market facts.
-          </p>
-        </div>
 
-        {/* Connected Editorial Sequence */}
-        <div className="relative mt-12">
-          {/* Connecting hairline on desktop */}
-          <div
-            className="pointer-events-none absolute left-0 right-0 top-7 hidden h-px bg-[#CFC7B4] lg:block"
-            aria-hidden="true"
-          />
-
-          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
-            {STEPS.map((step, idx) => {
-              const Icon = step.icon;
-              return (
-                <li
-                  key={step.num}
-                  style={{ transitionDelay: `${idx * 60}ms` }}
-                  className={`relative flex flex-col border border-[#DCD5C6] bg-[#FCFBF7] p-5 transition-all duration-500 motion-reduce:transition-none ${
-                    visible
-                      ? "translate-y-0 opacity-100"
-                      : "translate-y-3 opacity-0"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-8 w-8 items-center justify-center border border-[#DCD5C6] bg-[#F7F4ED] text-[#12231C]">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-[#5E6F66] tabular-nums">
-                      {step.num}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 text-base font-semibold tracking-tight text-[#12231C]">
-                    {step.title}
-                  </h3>
-
-                  <span
-                    className={`mt-2 inline-flex w-fit items-center border px-2 py-0.5 font-mono text-[10px] font-medium ${step.badgeTone}`}
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+            {/* Left vertical progress rail with 5 labelled ticks */}
+            <nav
+              aria-label="Pipeline step navigation"
+              className="flex flex-row gap-2 overflow-x-auto pb-1 lg:col-span-2 lg:flex-col lg:gap-3"
+            >
+              {STEPS.map((s, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <button
+                    key={s.num}
+                    type="button"
+                    onClick={() => jumpToStep(idx)}
+                    aria-current={isActive ? "step" : undefined}
+                    className={`flex shrink-0 items-center gap-2 border-l-2 px-2.5 py-1 text-left font-mono text-[11px] transition-colors ${
+                      isActive
+                        ? "border-[#FFB020] text-[#FFB020]"
+                        : "border-[#F2EBDD]/15 text-[#F2EBDD]/55 hover:text-[#F2EBDD]"
+                    }`}
                   >
-                    {step.badge}
-                  </span>
+                    <span className="tabular-nums">{s.num}</span>
+                    <span className="hidden sm:inline">{s.title}</span>
+                  </button>
+                );
+              })}
+            </nav>
 
-                  <p className="mt-3 text-xs leading-relaxed text-[#3B4D44]">
-                    {step.description}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
+            {/* Center: Outlined step number + serif title + description + mono detail */}
+            <div className="lg:col-span-5">
+              <div
+                aria-hidden="true"
+                className="font-serif text-6xl leading-none sm:text-8xl"
+                style={{
+                  color: "transparent",
+                  WebkitTextStroke: "1px rgba(255, 176, 32, 0.55)",
+                }}
+              >
+                {step.num}
+              </div>
+              <h3 className="mt-2 font-serif text-3xl font-normal tracking-tight text-[#F2EBDD] sm:text-4xl">
+                {step.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#F2EBDD]/85 sm:text-base">
+                {step.description}
+              </p>
+              <div className="mt-4 border-l-2 border-[#6EE7D8]/60 pl-3 font-mono text-xs text-[#6EE7D8]">
+                {step.detail}
+              </div>
+            </div>
+
+            {/* Right: Step-specific SVG/CSS visual */}
+            <div className="lg:col-span-5">
+              <ProcessStepVisual stepIndex={activeIdx} />
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -111,32 +111,32 @@ export function OverviewView({
   return (
     <div className="space-y-6">
       {/* Guided First-Time Investor / Judge Banner */}
-      <div className="rounded-xl border border-[#60A5FA]/30 bg-[#121722] p-4 sm:p-5">
+      <div className="rounded-xl border border-[#FFB020]/30 bg-[#0D1318] p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#60A5FA]">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FFB020]">
                 {copy.inspectNextTitle}
               </span>
               {analysis?.engineMode && (
                 <span
                   className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${
                     analysis.engineMode === "GEMINI_API_WITH_GUARD"
-                      ? "border-[#34D399]/40 bg-[#34D399]/10 text-[#34D399]"
-                      : "border-[#60A5FA]/40 bg-[#60A5FA]/10 text-[#60A5FA]"
+                      ? "border-[#6EE7D8]/40 bg-[#0E3B3A]/70 text-[#6EE7D8]"
+                      : "border-[#FFB020]/40 bg-[#FFB020]/10 text-[#FFB020]"
                   }`}
                 >
                   {analysis.engineMode}
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-slate-200">{copy.inspectNextBody}</p>
+            <p className="mt-1 text-sm text-[#F2EBDD]/85">{copy.inspectNextBody}</p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate("research")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#60A5FA] px-3 py-2 text-xs font-semibold text-[#0B0E14] hover:bg-[#60A5FA]/90"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFB020] px-3 py-2 text-xs font-semibold text-[#07090C] transition-colors hover:bg-[#FFB020]/90"
             >
               <FileSearch className="h-3.5 w-3.5" />
               <span>{copy.openResearch}</span>
@@ -145,9 +145,9 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate("shock-lab")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2230] bg-[#0E131D] px-3 py-2 text-xs font-medium text-slate-200 hover:border-[#60A5FA]/50 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F2EBDD]/14 bg-[#07090C] px-3 py-2 text-xs font-medium text-[#F2EBDD]/85 transition-colors hover:border-[#FFB020]/50 hover:text-[#F2EBDD]"
             >
-              <FlaskConical className="h-3.5 w-3.5 text-[#FBBF24]" />
+              <FlaskConical className="h-3.5 w-3.5 text-[#FFB020]" />
               <span>{copy.openShockLab}</span>
             </button>
           </div>
@@ -158,12 +158,12 @@ export function OverviewView({
       {marketRecord?.dataDelayStatus === "SNAPSHOT_CACHED" && (
         <div
           role="status"
-          className="rounded-xl border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-3.5 text-xs text-[#FBBF24] flex items-start gap-2.5"
+          className="rounded-xl border border-[#FFB020]/40 bg-[#FFB020]/10 p-3.5 text-xs text-[#FFB020] flex items-start gap-2.5"
         >
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <span className="font-semibold">SNAPSHOT_CACHED:</span>{" "}
-            <span className="text-slate-200">
+            <span className="text-[#F2EBDD]/85">
               {marketRecord.staleReason ??
                 `Showing last-good live NSE snapshot from ${marketRecord.retrievalTimestamp} (no synthetic data used).`}
             </span>
@@ -175,17 +175,17 @@ export function OverviewView({
       {(marketError || analysisError) && (
         <div
           role="alert"
-          className="rounded-xl border border-[#F87171]/40 bg-[#F87171]/10 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+          className="rounded-xl border border-[#FF5A4E]/40 bg-[#FF5A4E]/10 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="flex items-start gap-2.5 text-xs text-slate-100">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#F87171] mt-0.5" />
+          <div className="flex items-start gap-2.5 text-xs text-[#F2EBDD]">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#FF5A4E] mt-0.5" />
             <div>
-              <div className="font-semibold text-[#F87171]">
+              <div className="font-semibold text-[#FF5A4E]">
                 {lang === "hi"
                   ? "डेटा या विश्लेषण लोड करने में त्रुटि"
                   : "Provider or Analysis Error (No synthetic fallback applied)"}
               </div>
-              <p className="mt-1 text-slate-200">
+              <p className="mt-1 text-[#F2EBDD]/85">
                 {marketError || analysisError}
               </p>
             </div>
@@ -193,7 +193,7 @@ export function OverviewView({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#F87171]/40 bg-[#0E131D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1B2230]"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#FF5A4E]/40 bg-[#07090C] px-3 py-1.5 text-xs font-medium text-[#F2EBDD] transition-colors hover:bg-[#0D1318]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>{copy.retry}</span>
@@ -204,25 +204,25 @@ export function OverviewView({
       {/* Snapshot Grid */}
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Market Snapshot */}
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3 lg:col-span-2">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 space-y-3 lg:col-span-2">
           {isLoading && !marketRecord ? (
             <div className="space-y-3 animate-pulse motion-reduce:animate-none">
-              <div className="h-5 w-40 rounded bg-[#1B2230]" />
-              <div className="h-32 w-full rounded bg-[#0E131D]" />
+              <div className="h-5 w-40 rounded bg-[#F2EBDD]/10" />
+              <div className="h-32 w-full rounded bg-[#07090C]" />
             </div>
           ) : marketRecord && marketRecord.providerStatus === "OK" ? (
             <>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <div className="text-xs font-medium text-slate-400">
+                  <div className="text-xs font-medium text-[#F2EBDD]/60 font-mono">
                     {sectorLabel} · {marketRecord.exchange} ({marketRecord.currency})
                   </div>
-                  <h2 className="text-lg font-semibold text-white">
+                  <h2 className="font-serif text-xl font-normal tracking-tight text-[#F2EBDD]">
                     {displayName}
                   </h2>
                 </div>
                 <div className="text-right font-mono tabular-nums">
-                  <div className="text-lg font-semibold text-white">
+                  <div className="text-lg font-semibold text-[#F2EBDD]">
                     {marketRecord.lastPrice !== null
                       ? `₹${marketRecord.lastPrice.toFixed(2)}`
                       : "N/A"}
@@ -230,8 +230,8 @@ export function OverviewView({
                   <div
                     className={`text-xs font-medium ${
                       (marketRecord.priceChangePct ?? 0) >= 0
-                        ? "text-[#34D399]"
-                        : "text-[#F87171]"
+                        ? "text-[#6EE7D8]"
+                        : "text-[#FF5A4E]"
                     }`}
                   >
                     {marketRecord.priceChangePct !== null
@@ -245,7 +245,7 @@ export function OverviewView({
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed text-slate-300">
+              <p className="text-sm leading-relaxed text-[#F2EBDD]/80">
                 {mode === "demo"
                   ? lang === "hi"
                     ? demoEntity?.summaryHi
@@ -261,7 +261,7 @@ export function OverviewView({
                 isSynthetic={mode === "demo"}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#F2EBDD]/60 font-mono tabular-nums">
                 <span>
                   Source: {marketRecord.sourceIdentifier} · Data:{" "}
                   {marketRecord.dataTimestamp.slice(0, 16).replace("T", " ")}
@@ -274,7 +274,7 @@ export function OverviewView({
               </div>
             </>
           ) : (
-            <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-6 text-center text-xs text-slate-400">
+            <div className="rounded-lg border border-[#F2EBDD]/14 bg-[#07090C] p-6 text-center text-xs text-[#F2EBDD]/60">
               {marketError
                 ? marketError
                 : "Select a demo entity or load a valid NSE symbol."}
@@ -283,51 +283,51 @@ export function OverviewView({
         </div>
 
         {/* Forecast Probability Card */}
-        <div className="flex flex-col justify-between rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-4">
+        <div className="flex flex-col justify-between rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 space-y-4">
           {analysis ? (
             <>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    <TrendingUp className="h-3.5 w-3.5 text-[#60A5FA]" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F2EBDD]/60 font-mono">
+                    <TrendingUp className="h-3.5 w-3.5 text-[#FFB020]" />
                     {lang === "hi" ? "4-सप्ताह पूर्वानुमान" : "4-Week Forecast"}
                   </span>
-                  <span className="rounded border border-[#1B2230] bg-[#0E131D] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                  <span className="rounded border border-[#F2EBDD]/14 bg-[#07090C] px-2 py-0.5 text-[11px] font-mono font-medium text-[#F2EBDD]/80">
                     {analysis.forecast.evidenceStrength} Evidence
                   </span>
                 </div>
 
                 <div className="flex items-baseline gap-2 pt-1 font-mono tabular-nums">
-                  <span className="text-3xl font-bold text-white">
+                  <span className="text-3xl font-bold text-[#FFB020]">
                     {analysis.forecast.probabilityPct}%
                   </span>
-                  <span className="text-sm text-slate-400">
+                  <span className="text-sm text-[#F2EBDD]/60">
                     ±{analysis.forecast.uncertaintyBandPct}%
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-300">
+                <p className="text-xs leading-relaxed text-[#F2EBDD]/80">
                   {lang === "hi"
                     ? analysis.forecast.targetHi
                     : analysis.forecast.target}
                 </p>
               </div>
 
-              <div className="space-y-2 rounded-lg border border-[#1B2230] bg-[#0E131D] p-3 text-xs">
-                <div className="flex items-center justify-between text-slate-400">
+              <div className="space-y-2 rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3 text-xs">
+                <div className="flex items-center justify-between text-[#F2EBDD]/60">
                   <span>Verified Claims</span>
-                  <span className="font-mono tabular-nums text-[#34D399]">
+                  <span className="font-mono tabular-nums text-[#6EE7D8]">
                     {analysis.verifiedClaimsCount}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-[#F2EBDD]/60">
                   <span>Unverified Excluded</span>
-                  <span className="font-mono tabular-nums text-[#FBBF24]">
+                  <span className="font-mono tabular-nums text-[#FFB020]">
                     {analysis.unverifiedClaimsCount}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-[#F2EBDD]/60">
                   <span>Quarantined Threats</span>
-                  <span className="font-mono tabular-nums text-[#F87171]">
+                  <span className="font-mono tabular-nums text-[#FF5A4E]">
                     {analysis.quarantinedCount}
                   </span>
                 </div>
@@ -336,7 +336,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate("forecasts")}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#1B2230] bg-[#0E131D] px-3 py-2 text-xs font-medium text-[#60A5FA] hover:border-[#60A5FA]/50"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#F2EBDD]/14 bg-[#07090C] px-3 py-2 text-xs font-medium text-[#FFB020] transition-colors hover:border-[#FFB020]/50"
               >
                 <span>
                   {lang === "hi"
@@ -348,12 +348,12 @@ export function OverviewView({
             </>
           ) : isLoading ? (
             <div className="space-y-3 animate-pulse motion-reduce:animate-none py-4">
-              <div className="h-4 w-28 rounded bg-[#1B2230]" />
-              <div className="h-8 w-24 rounded bg-[#1B2230]" />
-              <div className="h-20 w-full rounded bg-[#0E131D]" />
+              <div className="h-4 w-28 rounded bg-[#F2EBDD]/10" />
+              <div className="h-8 w-24 rounded bg-[#F2EBDD]/10" />
+              <div className="h-20 w-full rounded bg-[#07090C]" />
             </div>
           ) : (
-            <div className="text-xs text-slate-400 py-8 text-center">
+            <div className="text-xs text-[#F2EBDD]/60 py-8 text-center">
               Forecast unavailable until provider & analysis succeed.
             </div>
           )}
@@ -362,9 +362,9 @@ export function OverviewView({
 
       {/* Latest Judge Thesis & Portfolio Headline Row */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
               {lang === "hi"
                 ? "जज निष्कर्ष (सरल भाषा में)"
                 : "Latest Judge Thesis (Plain Language)"}
@@ -380,7 +380,7 @@ export function OverviewView({
                         : analysis.plainSummary
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-md border border-[#1B2230] bg-[#0E131D] px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-[#60A5FA]/50 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#F2EBDD]/14 bg-[#07090C] px-2 py-1 text-[11px] font-medium text-[#F2EBDD]/85 transition-colors hover:border-[#FFB020]/50 hover:text-[#F2EBDD]"
                   aria-label={
                     isSpeaking
                       ? lang === "hi"
@@ -392,9 +392,9 @@ export function OverviewView({
                   }
                 >
                   {isSpeaking ? (
-                    <Square className="h-3 w-3 text-[#F87171]" aria-hidden="true" />
+                    <Square className="h-3 w-3 text-[#FF5A4E]" aria-hidden="true" />
                   ) : (
-                    <Volume2 className="h-3 w-3 text-[#60A5FA]" aria-hidden="true" />
+                    <Volume2 className="h-3 w-3 text-[#FFB020]" aria-hidden="true" />
                   )}
                   <span>
                     {isSpeaking
@@ -412,12 +412,12 @@ export function OverviewView({
           </div>
           {analysis ? (
             <>
-              <p className="text-sm leading-relaxed text-slate-200">
+              <p className="text-sm leading-relaxed text-[#F2EBDD]/85">
                 {lang === "hi" ? analysis.plainSummaryHi : analysis.plainSummary}
               </p>
               {analysis.forecast.whyItChanged && (
-                <div className="rounded-lg border border-[#60A5FA]/30 bg-[#60A5FA]/10 p-3 text-xs text-slate-200">
-                  <span className="font-semibold text-[#60A5FA]">
+                <div className="rounded-lg border border-[#FFB020]/30 bg-[#FFB020]/10 p-3 text-xs text-[#F2EBDD]/85">
+                  <span className="font-semibold text-[#FFB020]">
                     Why it changed:{" "}
                   </span>
                   {lang === "hi"
@@ -425,27 +425,27 @@ export function OverviewView({
                     : analysis.forecast.whyItChanged}
                 </div>
               )}
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-[#F2EBDD]/60">
                 Trigger:{" "}
-                <span className="text-slate-300">
+                <span className="text-[#F2EBDD]/80">
                   {analysis.forecast.triggerLabel}
                 </span>
               </div>
             </>
           ) : isLoading ? (
             <div className="space-y-2 animate-pulse motion-reduce:animate-none">
-              <div className="h-4 w-full rounded bg-[#1B2230]" />
-              <div className="h-4 w-5/6 rounded bg-[#1B2230]" />
+              <div className="h-4 w-full rounded bg-[#F2EBDD]/10" />
+              <div className="h-4 w-5/6 rounded bg-[#F2EBDD]/10" />
             </div>
           ) : (
-            <p className="text-xs text-slate-400">No active thesis available.</p>
+            <p className="text-xs text-[#F2EBDD]/60">No active thesis available.</p>
           )}
         </div>
 
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-white">
-              <PieChart className="h-4 w-4 text-[#34D399]" />
+            <h3 className="inline-flex items-center gap-2 font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
+              <PieChart className="h-4 w-4 text-[#6EE7D8]" />
               <span>
                 {lang === "hi"
                   ? "पेपर पोर्टफोलियो और जोखिम सीमा"
@@ -455,7 +455,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate("portfolio")}
-              className="text-xs font-medium text-[#60A5FA] hover:underline"
+              className="text-xs font-medium text-[#FFB020] hover:underline"
             >
               View Portfolio →
             </button>
@@ -463,45 +463,45 @@ export function OverviewView({
           {portfolio ? (
             <>
               <div className="grid grid-cols-3 gap-2 text-xs">
-                <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-2.5">
-                  <div className="text-slate-400">Position Cap</div>
-                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-white">
+                <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-2.5">
+                  <div className="text-[#F2EBDD]/60">Position Cap</div>
+                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#F2EBDD]">
                     {portfolio.policy.maxSinglePositionPct}% max
                   </div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#34D399]">
+                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#6EE7D8]">
                     <CheckCircle2 className="h-3 w-3" /> Enforced
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-2.5">
-                  <div className="text-slate-400">Sector Cap</div>
-                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-white">
+                <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-2.5">
+                  <div className="text-[#F2EBDD]/60">Sector Cap</div>
+                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#F2EBDD]">
                     {portfolio.policy.maxSectorExposurePct}% max
                   </div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#34D399]">
+                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#6EE7D8]">
                     <CheckCircle2 className="h-3 w-3" /> Enforced
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-2.5">
-                  <div className="text-slate-400">Sharpe / Max DD</div>
-                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-white">
+                <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-2.5">
+                  <div className="text-[#F2EBDD]/60">Sharpe / Max DD</div>
+                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#F2EBDD]">
                     {portfolio.measuredSeriesMetrics.available
                       ? `${portfolio.measuredSeriesMetrics.sharpeRatio ?? "N/A"} / -${portfolio.measuredSeriesMetrics.maxDrawdownPct?.toFixed(2)}%`
                       : "Unavailable"}
                   </div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#FBBF24]">
+                  <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#FFB020]">
                     <ShieldAlert className="h-3 w-3" /> Cap{" "}
                     {portfolio.policy.maxDrawdownLimitPct}%
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#F2EBDD]/60">
                 {lang === "hi"
                   ? `केवल पेपर ट्रेडिंग (₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} वर्चुअल पूंजी)। कोई वास्तविक ब्रोकरेज कनेक्शन नहीं।`
                   : `Educational paper portfolio only (₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} virtual capital). Never connects to a brokerage.`}
               </p>
             </>
           ) : (
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-[#F2EBDD]/60">
               Loading portfolio metrics from backend...
             </div>
           )}
@@ -510,33 +510,33 @@ export function OverviewView({
 
       {/* Compact "How this answer was produced" Provenance Panel */}
       {analysis && (
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1B2230]">
-            <span className="font-semibold uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#F2EBDD]/12">
+            <span className="font-semibold uppercase tracking-wider text-[#F2EBDD]/60 font-mono">
               {lang === "hi"
                 ? "यह उत्तर कैसे तैयार किया गया"
                 : "How this answer was produced"}
             </span>
-            <span className="font-mono text-[11px] text-[#60A5FA]">
+            <span className="font-mono text-[11px] text-[#6EE7D8]">
               {analysis.agentExecution?.mode ?? analysis.engineMode} ·{" "}
               {analysis.agentExecution?.externalCallsCount ?? 0} LLM call(s)
             </span>
           </div>
-          <div className="mt-2.5 grid gap-2 sm:grid-cols-4 text-slate-300 font-mono text-[11px]">
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-4 text-[#F2EBDD]/80 font-mono text-[11px]">
             <div>
-              <span className="text-slate-500 block font-sans">Provider</span>
+              <span className="text-[#F2EBDD]/50 block font-sans">Provider</span>
               {marketRecord?.providerName ?? "N/A"}
             </div>
             <div>
-              <span className="text-slate-500 block font-sans">Delay / Mode</span>
+              <span className="text-[#F2EBDD]/50 block font-sans">Delay / Mode</span>
               {marketRecord?.dataDelayStatus ?? analysis.datasetMode}
             </div>
             <div>
-              <span className="text-slate-500 block font-sans">Snapshot Cutoff</span>
+              <span className="text-[#F2EBDD]/50 block font-sans">Snapshot Cutoff</span>
               {analysis.datasetCutoff.slice(0, 16).replace("T", " ")}
             </div>
             <div>
-              <span className="text-slate-500 block font-sans">Calibration</span>
+              <span className="text-[#F2EBDD]/50 block font-sans">Calibration</span>
               {analysis.brierSummary?.calibrationStatus ?? "NOT_ENOUGH_OUTCOMES"}
             </div>
           </div>

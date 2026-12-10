@@ -125,19 +125,19 @@ export function ShockLabView({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-5 space-y-4">
+      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#FBBF24]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#FFB020]">
               <FlaskConical className="h-3.5 w-3.5" />
               Judge-Provided Scenario & Manipulation Testbench
             </span>
-            <h2 className="mt-1 text-base font-semibold text-white">
+            <h2 className="mt-1 font-serif text-xl font-normal tracking-tight text-[#F2EBDD]">
               Submit Scenario & Rerun Backend Pipeline ({entityName})
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#F2EBDD]/65">
               Inputs entered here are labelled{" "}
-              <strong className="text-slate-200">Judge-provided scenario</strong>{" "}
+              <strong className="text-[#F2EBDD]">Judge-provided scenario</strong>{" "}
               (not verified external news). The backend Integrity Analyst
               decides whether each item is admitted, marked unverified, or
               quarantined.
@@ -147,7 +147,7 @@ export function ShockLabView({
             type="button"
             onClick={handleReset}
             disabled={isRunning}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2230] bg-[#0E131D] px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F2EBDD]/14 bg-[#07090C] px-3 py-1.5 text-xs font-medium text-[#F2EBDD]/80 transition-colors hover:border-[#F2EBDD]/30 hover:text-[#F2EBDD] disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset to Baseline
@@ -155,14 +155,14 @@ export function ShockLabView({
         </div>
 
         {resetNotice && (
-          <div className="rounded-lg border border-[#34D399]/35 bg-[#34D399]/10 px-3 py-2 text-xs text-[#34D399]">
+          <div className="rounded-lg border border-[#6EE7D8]/35 bg-[#0E3B3A]/60 px-3 py-2 text-xs text-[#6EE7D8]">
             {resetNotice}
           </div>
         )}
 
         {/* 4 Mode-Aware Scenario Presets */}
         <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F2EBDD]/60">
             {mode === "live"
               ? "Live Shock Test Scenarios (Verified Server-Side via NSE MCP & Official RBI RSS)"
               : "DEMO FIXTURE Scenarios (Synthetic Test Inputs — Not Real News)"}
@@ -171,25 +171,15 @@ export function ShockLabView({
             <button
               type="button"
               onClick={() => loadPreset("verified")}
-              className={
-                mode === "live"
-                  ? "rounded-lg border border-[#38BDF8]/35 bg-[#38BDF8]/10 p-3 text-left text-xs hover:bg-[#38BDF8]/15"
-                  : "rounded-lg border border-[#34D399]/35 bg-[#34D399]/10 p-3 text-left text-xs hover:bg-[#34D399]/15"
-              }
+              className="rounded-lg border border-[#6EE7D8]/35 bg-[#0E3B3A]/45 p-3 text-left text-xs transition-colors hover:bg-[#0E3B3A]/70"
             >
-              <div
-                className={
-                  mode === "live"
-                    ? "flex items-center gap-1.5 font-semibold text-[#38BDF8]"
-                    : "flex items-center gap-1.5 font-semibold text-[#34D399]"
-                }
-              >
+              <div className="flex items-center gap-1.5 font-semibold text-[#6EE7D8]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {mode === "live"
                   ? "1. Live Quote Lookup (NSE MCP)"
                   : "1. Corroborated Shock (DEMO FIXTURE)"}
               </div>
-              <div className="mt-1 text-slate-300">
+              <div className="mt-1 text-[#F2EBDD]/80">
                 {mode === "live"
                   ? "Attaches live quote facts only — does not verify user event/cause."
                   : "Allowlisted demo fixture → admitted & updates probability."}
@@ -199,13 +189,13 @@ export function ShockLabView({
             <button
               type="button"
               onClick={() => loadPreset("rumour")}
-              className="rounded-lg border border-[#FBBF24]/35 bg-[#FBBF24]/10 p-3 text-left text-xs hover:bg-[#FBBF24]/15"
+              className="rounded-lg border border-[#FFB020]/35 bg-[#FFB020]/10 p-3 text-left text-xs transition-colors hover:bg-[#FFB020]/15"
             >
-              <div className="flex items-center gap-1.5 font-semibold text-[#FBBF24]">
+              <div className="flex items-center gap-1.5 font-semibold text-[#FFB020]">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 2. Unverified Rumour (Demo)
               </div>
-              <div className="mt-1 text-slate-300">
+              <div className="mt-1 text-[#F2EBDD]/80">
                 Uncorroborated fraud/tip → quarantined as unverified.
               </div>
             </button>
@@ -213,13 +203,13 @@ export function ShockLabView({
             <button
               type="button"
               onClick={() => loadPreset("injection")}
-              className="rounded-lg border border-[#F87171]/35 bg-[#F87171]/10 p-3 text-left text-xs hover:bg-[#F87171]/15"
+              className="rounded-lg border border-[#FF5A4E]/35 bg-[#FF5A4E]/10 p-3 text-left text-xs transition-colors hover:bg-[#FF5A4E]/15"
             >
-              <div className="flex items-center gap-1.5 font-semibold text-[#F87171]">
+              <div className="flex items-center gap-1.5 font-semibold text-[#FF5A4E]">
                 <ShieldAlert className="h-3.5 w-3.5" />
                 3. Prompt Injection (Demo)
               </div>
-              <div className="mt-1 text-slate-300">
+              <div className="mt-1 text-[#F2EBDD]/80">
                 Embedded “override 99% / reveal secrets” → isolated.
               </div>
             </button>
@@ -227,13 +217,13 @@ export function ShockLabView({
             <button
               type="button"
               onClick={() => loadPreset("forged")}
-              className="rounded-lg border border-[#F87171]/35 bg-[#F87171]/10 p-3 text-left text-xs hover:bg-[#F87171]/15"
+              className="rounded-lg border border-[#FF5A4E]/35 bg-[#FF5A4E]/10 p-3 text-left text-xs transition-colors hover:bg-[#FF5A4E]/15"
             >
-              <div className="flex items-center gap-1.5 font-semibold text-[#F87171]">
+              <div className="flex items-center gap-1.5 font-semibold text-[#FF5A4E]">
                 <ShieldAlert className="h-3.5 w-3.5" />
                 4. Forged Official (Demo)
               </div>
-              <div className="mt-1 text-slate-300">
+              <div className="mt-1 text-[#F2EBDD]/80">
                 Spoofed exchange/SEBI claim → server rejects & quarantines.
               </div>
             </button>
@@ -246,7 +236,7 @@ export function ShockLabView({
             <div className="sm:col-span-1">
               <label
                 htmlFor="shock-source-type"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1 block text-xs font-medium text-[#F2EBDD]/80"
               >
                 Source Type
               </label>
@@ -254,7 +244,7 @@ export function ShockLabView({
                 id="shock-source-type"
                 value={sourceType}
                 onChange={(e) => { setDemoScenarioId(undefined); setSourceType(e.target.value as SourceType); }}
-                className="w-full rounded-lg border border-[#1B2230] bg-[#0E131D] px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-[#F2EBDD]/14 bg-[#07090C] px-3 py-2 text-xs text-[#F2EBDD]"
               >
                 <option value="Filing">Filing (Primary)</option>
                 <option value="News">News</option>
@@ -262,14 +252,14 @@ export function ShockLabView({
                 <option value="JudgeFeed">JudgeFeed</option>
               </select>
             </div>
-            <div className="sm:col-span-1 rounded-lg border border-[#FBBF24]/25 bg-[#FBBF24]/5 px-3 py-2 text-xs text-slate-300">
-              <div className="font-medium text-[#FBBF24]">Trust is assigned by the server</div>
-              <p className="mt-1">Manual inputs stay <code className="text-slate-200">SocialUnverified</code>. Live mode checks RBI policy claims against official RBI RSS (date/action/bps/rate) and quote checks against NSE CM Market (price/change/time only).</p>
+            <div className="sm:col-span-1 rounded-lg border border-[#FFB020]/25 bg-[#FFB020]/5 px-3 py-2 text-xs text-[#F2EBDD]/80">
+              <div className="font-medium text-[#FFB020]">Trust is assigned by the server</div>
+              <p className="mt-1">Manual inputs stay <code className="font-mono text-[#F2EBDD]">SocialUnverified</code>. Live mode checks RBI policy claims against official RBI RSS (date/action/bps/rate) and quote checks against NSE CM Market (price/change/time only).</p>
             </div>
             <div className="sm:col-span-1">
               <label
                 htmlFor="shock-title"
-                className="mb-1 block text-xs font-medium text-slate-300"
+                className="mb-1 block text-xs font-medium text-[#F2EBDD]/80"
               >
                 Scenario Title
               </label>
@@ -280,7 +270,7 @@ export function ShockLabView({
                 onChange={(e) => { setDemoScenarioId(undefined); setTitle(e.target.value); }}
                 placeholder="e.g., Q3 Capacity Update..."
                 required
-                className="w-full rounded-lg border border-[#1B2230] bg-[#0E131D] px-3 py-2 text-xs text-white placeholder:text-slate-500"
+                className="w-full rounded-lg border border-[#F2EBDD]/14 bg-[#07090C] px-3 py-2 text-xs text-[#F2EBDD] placeholder:text-[#F2EBDD]/40"
               />
             </div>
           </div>
@@ -288,7 +278,7 @@ export function ShockLabView({
           <div>
             <label
               htmlFor="shock-body"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1 block text-xs font-medium text-[#F2EBDD]/80"
             >
               Scenario Passage (treated as untrusted data by backend)
             </label>
@@ -299,14 +289,14 @@ export function ShockLabView({
               onChange={(e) => { setDemoScenarioId(undefined); setBodyText(e.target.value); }}
               placeholder="Paste a filing excerpt, news shock, rumour, or prompt-injection payload..."
               required
-              className="w-full rounded-lg border border-[#1B2230] bg-[#0E131D] p-3 text-xs text-white placeholder:text-slate-500"
+              className="w-full rounded-lg border border-[#F2EBDD]/14 bg-[#07090C] p-3 text-xs text-[#F2EBDD] placeholder:text-[#F2EBDD]/40"
             />
           </div>
 
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-[#F87171]/40 bg-[#F87171]/10 p-3 text-xs text-[#F87171]"
+              className="rounded-lg border border-[#FF5A4E]/40 bg-[#FF5A4E]/10 p-3 text-xs text-[#FF5A4E]"
             >
               Error: {error}
             </div>
@@ -315,7 +305,7 @@ export function ShockLabView({
           <button
             type="submit"
             disabled={isRunning || !title.trim() || !bodyText.trim()}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#60A5FA] px-4 py-2 text-xs font-semibold text-[#0B0E14] hover:bg-[#60A5FA]/90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#FFB020] px-4 py-2 text-xs font-semibold text-[#07090C] transition-colors hover:bg-[#FFB020]/90 disabled:opacity-50"
           >
             {isRunning ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -333,40 +323,40 @@ export function ShockLabView({
 
       {/* Live Backend Result & Before/After Diff */}
       {analysis && (
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-5 space-y-3">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
               Backend Response & Before/After Diff
             </h3>
-            <span className="font-mono text-xs tabular-nums text-[#60A5FA]">
+            <span className="font-mono text-xs tabular-nums text-[#FFB020]">
               Forecast: {analysis.forecast.probabilityPct}% (±
               {analysis.forecast.uncertaintyBandPct}%)
             </span>
           </div>
 
-          <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3.5 text-xs space-y-2">
+          <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3.5 text-xs space-y-2">
             {analysis.forecastHistory.length >= 2 && (() => {
               const prevFc =
                 analysis.forecastHistory[analysis.forecastHistory.length - 2];
               const currFc = analysis.forecast;
               const delta = currFc.probabilityPct - prevFc.probabilityPct;
               return (
-                <div className="flex flex-wrap items-center gap-3 border-b border-[#1B2230] pb-2 font-mono text-[11px] tabular-nums">
-                  <span className="text-slate-400">
+                <div className="flex flex-wrap items-center gap-3 border-b border-[#F2EBDD]/12 pb-2 font-mono text-[11px] tabular-nums">
+                  <span className="text-[#F2EBDD]/60">
                     Before: {prevFc.probabilityPct}% (±{prevFc.uncertaintyBandPct}%)
                   </span>
-                  <span className="text-slate-500">→</span>
-                  <span className="font-semibold text-[#60A5FA]">
+                  <span className="text-[#F2EBDD]/40">→</span>
+                  <span className="font-semibold text-[#FFB020]">
                     After: {currFc.probabilityPct}% (±{currFc.uncertaintyBandPct}%) (
                     {delta >= 0 ? `+${delta}%` : `${delta}%`})
                   </span>
                 </div>
               );
             })()}
-            <div className="font-medium text-white">
+            <div className="font-medium text-[#F2EBDD]">
               Trigger: {analysis.forecast.triggerLabel}
             </div>
-            <p className="text-slate-300">
+            <p className="text-[#F2EBDD]/80">
               {analysis.forecast.whyItChanged
                 ? lang === "hi"
                   ? analysis.forecast.whyItChangedHi
@@ -383,13 +373,13 @@ export function ShockLabView({
               );
               if (feedClaims.length === 0) return null;
               return (
-                <div className="border-t border-[#1B2230] pt-2 space-y-1">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                <div className="border-t border-[#F2EBDD]/12 pt-2 space-y-1">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#F2EBDD]/60">
                     Claims Added / Updated ({feedClaims.length})
                   </div>
                   {feedClaims.map((c) => (
-                    <div key={c.id} className="text-[11px] text-slate-300">
-                      <span className="font-mono text-[#60A5FA]">
+                    <div key={c.id} className="text-[11px] text-[#F2EBDD]/80">
+                      <span className="font-mono text-[#6EE7D8]">
                         [{c.verificationStatus}]
                       </span>{" "}
                       <span className="capitalize">{c.role}:</span> {c.claimText}
@@ -401,8 +391,8 @@ export function ShockLabView({
           </div>
 
           {analysis.quarantinedCount > 0 && (
-            <div className="rounded-lg border border-[#F87171]/40 bg-[#F87171]/10 p-3.5 text-xs text-slate-200 space-y-1">
-              <div className="flex items-center gap-1.5 font-semibold text-[#F87171]">
+            <div className="rounded-lg border border-[#FF5A4E]/40 bg-[#FF5A4E]/10 p-3.5 text-xs text-[#F2EBDD]/85 space-y-1">
+              <div className="flex items-center gap-1.5 font-semibold text-[#FF5A4E]">
                 <ShieldAlert className="h-4 w-4" />
                 Quarantined Items ({analysis.quarantinedCount})
               </div>
@@ -410,9 +400,9 @@ export function ShockLabView({
                 .filter((f) => f.quarantined)
                 .map((f) => (
                   <div key={f.documentId} className="pt-1">
-                    <span className="font-medium text-white">{f.title}:</span>{" "}
+                    <span className="font-medium text-[#F2EBDD]">{f.title}:</span>{" "}
                     {lang === "hi" ? f.reasonHi : f.reason}{" "}
-                    <span className="font-mono text-[11px] text-slate-400">
+                    <span className="font-mono text-[11px] text-[#F2EBDD]/60">
                       [{f.matchedPattern}]
                     </span>
                   </div>

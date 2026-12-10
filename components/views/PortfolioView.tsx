@@ -33,21 +33,21 @@ export function PortfolioView({
     return (
       <div
         role="alert"
-        className="rounded-xl border border-[#F87171]/40 bg-[#F87171]/10 p-5 flex items-center justify-between gap-4 text-xs"
+        className="rounded-xl border border-[#FF5A4E]/40 bg-[#FF5A4E]/10 p-5 flex items-center justify-between gap-4 text-xs"
       >
-        <div className="flex items-start gap-2.5 text-slate-100">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#F87171] mt-0.5" />
+        <div className="flex items-start gap-2.5 text-[#F2EBDD]">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[#FF5A4E] mt-0.5" />
           <div>
-            <div className="font-semibold text-[#F87171]">
+            <div className="font-semibold text-[#FF5A4E]">
               Failed to load paper portfolio
             </div>
-            <p className="mt-1 text-slate-200">{portfolioError}</p>
+            <p className="mt-1 text-[#F2EBDD]/80">{portfolioError}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#F87171]/40 bg-[#0E131D] px-3 py-1.5 font-medium text-white"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF5A4E]/40 bg-[#07090C] px-3 py-1.5 font-medium text-[#F2EBDD] hover:bg-[#0D1318]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Retry
@@ -59,20 +59,20 @@ export function PortfolioView({
   if (isLoading && !portfolio) {
     return (
       <div className="space-y-4 animate-pulse motion-reduce:animate-none">
-        <div className="h-20 rounded-xl border border-[#1B2230] bg-[#121722]" />
+        <div className="h-20 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="h-24 rounded-xl border border-[#1B2230] bg-[#121722]" />
-          <div className="h-24 rounded-xl border border-[#1B2230] bg-[#121722]" />
-          <div className="h-24 rounded-xl border border-[#1B2230] bg-[#121722]" />
+          <div className="h-24 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
+          <div className="h-24 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
+          <div className="h-24 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
         </div>
-        <div className="h-44 rounded-xl border border-[#1B2230] bg-[#121722]" />
+        <div className="h-44 rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318]" />
       </div>
     );
   }
 
   if (!portfolio) {
     return (
-      <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-8 text-center text-sm text-slate-400">
+      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-8 text-center text-sm text-[#F2EBDD]/60">
         Portfolio unavailable.
       </div>
     );
@@ -83,10 +83,10 @@ export function PortfolioView({
   return (
     <div className="space-y-6">
       {/* Paper-Only + Mode Banner */}
-      <div className="rounded-xl border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-4 text-xs text-slate-100 flex items-start gap-3">
-        <Shield className="h-4 w-4 shrink-0 text-[#FBBF24] mt-0.5" />
+      <div className="rounded-xl border border-[#FFB020]/40 bg-[#FFB020]/10 p-4 text-xs text-[#F2EBDD] flex items-start gap-3">
+        <Shield className="h-4 w-4 shrink-0 text-[#FFB020] mt-0.5" />
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 font-semibold text-[#FBBF24]">
+          <div className="flex flex-wrap items-center gap-2 font-semibold text-[#FFB020]">
             <span>
               {lang === "hi"
                 ? "केवल पेपर पोर्टफोलियो (शैक्षणिक सिमुलेशन)"
@@ -95,8 +95,8 @@ export function PortfolioView({
             <span
               className={`rounded px-2 py-0.5 font-mono text-[11px] ${
                 portfolio.portfolioMode === "LIVE_PROVIDER"
-                  ? "bg-[#60A5FA]/20 text-[#60A5FA]"
-                  : "bg-[#FBBF24]/20 text-[#FBBF24]"
+                  ? "bg-[#0E3B3A]/70 text-[#6EE7D8]"
+                  : "bg-[#FFB020]/20 text-[#FFB020]"
               }`}
             >
               {portfolio.portfolioMode === "LIVE_PROVIDER"
@@ -104,7 +104,7 @@ export function PortfolioView({
                 : "SYNTHETIC DEMO PORTFOLIO"}
             </span>
           </div>
-          <p className="text-slate-200">
+          <p className="text-[#F2EBDD]/85">
             {lang === "hi"
               ? `यह ₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} का काल्पनिक पेपर पोर्टफोलियो है। कोई वास्तविक ब्रोकरेज कनेक्शन नहीं है।`
               : `Virtual ₹${portfolio.paperCapitalInr.toLocaleString("en-IN")} paper portfolio computed by POST /api/portfolio. No real money, no brokerage connection, and not investment advice.`}
@@ -114,44 +114,44 @@ export function PortfolioView({
 
       {/* Risk Limits Summary */}
       <div className="grid gap-4 sm:grid-cols-3 font-mono tabular-nums">
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4">
-          <div className="text-xs text-slate-400">Single-Position Cap</div>
-          <div className="mt-1 text-xl font-bold text-white">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4">
+          <div className="text-xs text-[#F2EBDD]/60">Single-Position Cap</div>
+          <div className="mt-1 text-xl font-bold text-[#F2EBDD]">
             {policy.maxSinglePositionPct}% max
           </div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="mt-1 text-xs text-[#F2EBDD]/60">
             Virtual Capital: ₹{portfolio.paperCapitalInr.toLocaleString("en-IN")}
           </div>
         </div>
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4">
-          <div className="text-xs text-slate-400">Sector Exposure Cap</div>
-          <div className="mt-1 text-xl font-bold text-white">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4">
+          <div className="text-xs text-[#F2EBDD]/60">Sector Exposure Cap</div>
+          <div className="mt-1 text-xl font-bold text-[#F2EBDD]">
             {policy.maxSectorExposurePct}% max
           </div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="mt-1 text-xs text-[#F2EBDD]/60">
             Cash Buffer: {portfolio.cashPct}% (₹
             {portfolio.cashInr.toLocaleString("en-IN")})
           </div>
         </div>
-        <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4">
-          <div className="text-xs text-slate-400">Max Drawdown Guardrail</div>
-          <div className="mt-1 text-xl font-bold text-white">
+        <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4">
+          <div className="text-xs text-[#F2EBDD]/60">Max Drawdown Guardrail</div>
+          <div className="mt-1 text-xl font-bold text-[#F2EBDD]">
             {policy.maxDrawdownLimitPct}% limit
           </div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="mt-1 text-xs text-[#F2EBDD]/60">
             Risk-Free Proxy: {policy.riskFreeRateAnnualPct}% p.a.
           </div>
         </div>
       </div>
 
       {/* Cap Enforcement Tester + Rebalance Notes */}
-      <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 space-y-3 text-xs">
+      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="font-semibold text-white">
+            <span className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
               Test Shock Allocation Cap Enforcement
             </span>
-            <p className="text-slate-400 mt-0.5">
+            <p className="text-[#F2EBDD]/60 mt-0.5">
               Requesting an extra weight on the selected position tests backend
               trimming at {policy.maxSinglePositionPct}%.
             </p>
@@ -162,10 +162,10 @@ export function PortfolioView({
                 key={val}
                 type="button"
                 onClick={() => onShockAdjustmentChange(val)}
-                className={`rounded-md border px-2.5 py-1 font-mono ${
+                className={`rounded-md border px-2.5 py-1 font-mono transition-colors ${
                   shockAdjustmentPct === val
-                    ? "border-[#60A5FA] bg-[#60A5FA]/15 text-[#60A5FA]"
-                    : "border-[#1B2230] bg-[#0E131D] text-slate-300 hover:text-white"
+                    ? "border-[#FFB020] bg-[#FFB020]/15 text-[#FFB020]"
+                    : "border-[#F2EBDD]/14 bg-[#07090C] text-[#F2EBDD]/80 hover:text-[#F2EBDD]"
                 }`}
               >
                 +{val}%
@@ -175,13 +175,13 @@ export function PortfolioView({
         </div>
 
         {portfolio.rebalanceNotes.length > 0 && (
-          <div className="rounded-lg border border-[#FBBF24]/35 bg-[#FBBF24]/10 p-3 text-[#FBBF24] space-y-1">
+          <div className="rounded-lg border border-[#FFB020]/35 bg-[#FFB020]/10 p-3 text-[#FFB020] space-y-1">
             <div className="font-semibold flex items-center gap-1.5">
               <Info className="h-3.5 w-3.5" />
               Backend Cap Enforcement Applied
             </div>
             {portfolio.rebalanceNotes.map((note) => (
-              <div key={note} className="text-slate-200">
+              <div key={note} className="text-[#F2EBDD]/85">
                 • {note}
               </div>
             ))}
@@ -190,15 +190,15 @@ export function PortfolioView({
       </div>
 
       {/* Measured Dated Series Metrics */}
-      <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-5 space-y-3">
+      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#34D399]" />
-            <h3 className="text-sm font-semibold text-white">
+            <Activity className="h-4 w-4 text-[#6EE7D8]" />
+            <h3 className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
               Dated Return Series, Sharpe & Drawdown
             </h3>
           </div>
-          <span className="text-xs font-mono text-slate-400">
+          <span className="text-xs font-mono text-[#F2EBDD]/60">
             Periods: {measuredSeriesMetrics.periodsCount}
           </span>
         </div>
@@ -206,40 +206,40 @@ export function PortfolioView({
         {measuredSeriesMetrics.available ? (
           <>
             <div className="grid gap-3 sm:grid-cols-4 font-mono tabular-nums text-xs">
-              <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3">
-                <div className="text-slate-400">Portfolio Return</div>
-                <div className="mt-1 text-base font-bold text-white">
+              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
+                <div className="text-[#F2EBDD]/60">Portfolio Return</div>
+                <div className="mt-1 text-base font-bold text-[#F2EBDD]">
                   {measuredSeriesMetrics.portfolioReturnPct}%{" "}
-                  <span className="text-[11px] font-normal text-slate-400">
+                  <span className="text-[11px] font-normal text-[#F2EBDD]/60">
                     (Bench {measuredSeriesMetrics.benchmarkReturnPct}%)
                   </span>
                 </div>
               </div>
-              <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3">
-                <div className="text-slate-400">Ann. Volatility</div>
-                <div className="mt-1 text-base font-bold text-white">
+              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
+                <div className="text-[#F2EBDD]/60">Ann. Volatility</div>
+                <div className="mt-1 text-base font-bold text-[#F2EBDD]">
                   {measuredSeriesMetrics.annualisedVolatilityPct}%
                 </div>
               </div>
-              <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3">
-                <div className="text-slate-400">Sharpe Ratio</div>
-                <div className="mt-1 text-base font-bold text-[#34D399]">
+              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
+                <div className="text-[#F2EBDD]/60">Sharpe Ratio</div>
+                <div className="mt-1 text-base font-bold text-[#6EE7D8]">
                   {measuredSeriesMetrics.sharpeRatio ?? "N/A"}
                 </div>
               </div>
-              <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3">
-                <div className="text-slate-400">Max Drawdown</div>
-                <div className="mt-1 text-base font-bold text-[#FBBF24]">
+              <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3">
+                <div className="text-[#F2EBDD]/60">Max Drawdown</div>
+                <div className="mt-1 text-base font-bold text-[#FFB020]">
                   -{measuredSeriesMetrics.maxDrawdownPct?.toFixed(2)}%
                 </div>
               </div>
             </div>
-            <p className="text-[11px] font-mono text-slate-400">
+            <p className="text-[11px] font-mono text-[#F2EBDD]/60">
               {measuredSeriesMetrics.formulaNote}
             </p>
           </>
         ) : (
-          <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3.5 text-xs text-slate-300">
+          <div className="rounded-lg border border-[#F2EBDD]/12 bg-[#07090C] p-3.5 text-xs text-[#F2EBDD]/80">
             Metrics unavailable:{" "}
             {measuredSeriesMetrics.unavailableReason ??
               "Insufficient aligned dated history."}
@@ -248,17 +248,17 @@ export function PortfolioView({
       </div>
 
       {/* Positions Table & Sector Exposures */}
-      <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-5 space-y-4">
+      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <PieChart className="h-4 w-4 text-[#60A5FA]" />
-          <h2 className="text-sm font-semibold text-white">
+          <PieChart className="h-4 w-4 text-[#FFB020]" />
+          <h2 className="font-serif text-lg font-normal tracking-tight text-[#F2EBDD]">
             Paper Holdings & Sector Exposures
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#1B2230] text-slate-400">
+              <tr className="border-b border-[#F2EBDD]/12 text-[#F2EBDD]/60">
                 <th className="py-2 pr-3 font-medium">Entity</th>
                 <th className="py-2 pr-3 font-medium">Sector</th>
                 <th className="py-2 pr-3 font-medium text-right">Weight</th>
@@ -269,16 +269,16 @@ export function PortfolioView({
                 <th className="py-2 font-medium text-right">Cap Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1B2230] font-mono tabular-nums">
+            <tbody className="divide-y divide-[#F2EBDD]/10 font-mono tabular-nums">
               {portfolio.positions.map((pos) => {
                 const breaches =
                   pos.allocationPct > policy.maxSinglePositionPct;
                 return (
-                  <tr key={pos.entityId} className="text-slate-200">
-                    <td className="py-2.5 pr-3 font-sans font-medium text-white">
+                  <tr key={pos.entityId} className="text-[#F2EBDD]/85">
+                    <td className="py-2.5 pr-3 font-sans font-medium text-[#F2EBDD]">
                       {pos.displayName}
                     </td>
-                    <td className="py-2.5 pr-3 font-sans text-slate-400">
+                    <td className="py-2.5 pr-3 font-sans text-[#F2EBDD]/60">
                       {pos.sector}
                     </td>
                     <td className="py-2.5 pr-3 text-right">
@@ -292,12 +292,12 @@ export function PortfolioView({
                     </td>
                     <td className="py-2.5 text-right font-sans">
                       {breaches ? (
-                        <span className="inline-flex items-center gap-1 text-[#F87171]">
+                        <span className="inline-flex items-center gap-1 text-[#FF5A4E]">
                           <AlertTriangle className="h-3.5 w-3.5" /> Exceeds{" "}
                           {policy.maxSinglePositionPct}%
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[#34D399]">
+                        <span className="inline-flex items-center gap-1 text-[#6EE7D8]">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Within Cap
                         </span>
                       )}
@@ -309,25 +309,37 @@ export function PortfolioView({
           </table>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-1 text-xs">
+        <div className="space-y-2 pt-2">
           {portfolio.sectorExposures.map((sec) => (
-            <span
-              key={sec.sector}
-              className={`rounded-md border px-2.5 py-1 font-mono tabular-nums ${
-                sec.breachesCap
-                  ? "border-[#F87171]/40 bg-[#F87171]/10 text-[#F87171]"
-                  : "border-[#1B2230] bg-[#0E131D] text-slate-300"
-              }`}
-            >
-              {sec.sector}: {sec.pct}%
-            </span>
+            <div key={sec.sector} className="space-y-1 text-xs">
+              <div className="flex items-center justify-between font-mono tabular-nums">
+                <span className="text-[#F2EBDD]/80">{sec.sector}</span>
+                <span
+                  className={
+                    sec.breachesCap ? "text-[#FF5A4E]" : "text-[#6EE7D8]"
+                  }
+                >
+                  {sec.pct}% / {policy.maxSectorExposurePct}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#07090C] border border-[#F2EBDD]/10">
+                <div
+                  className={`h-full transition-[width] duration-500 motion-reduce:transition-none ${
+                    sec.breachesCap ? "bg-[#FF5A4E]" : "bg-[#FFB020]"
+                  }`}
+                  style={{
+                    width: `${Math.min(100, (sec.pct / policy.maxSectorExposurePct) * 100)}%`,
+                  }}
+                />
+              </div>
+            </div>
           ))}
         </div>
       </div>
 
       {/* Stress Scenarios */}
-      <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-5 space-y-3">
-        <h3 className="text-sm font-semibold text-white">
+      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-5 space-y-3">
+        <h3 className="font-serif text-base font-normal tracking-tight text-[#F2EBDD]">
           Illustrative Stress-Test Scenarios (Drawdown Limit:{" "}
           {policy.maxDrawdownLimitPct}%)
         </h3>
@@ -337,37 +349,37 @@ export function PortfolioView({
               key={sc.id}
               className={`rounded-lg border p-3.5 text-xs space-y-2 ${
                 sc.breachesDrawdownLimit
-                  ? "border-[#F87171]/40 bg-[#F87171]/10"
-                  : "border-[#1B2230] bg-[#0E131D]"
+                  ? "border-[#FF5A4E]/40 bg-[#FF5A4E]/10"
+                  : "border-[#F2EBDD]/12 bg-[#07090C]"
               }`}
             >
-              <div className="font-semibold text-white">
+              <div className="font-semibold text-[#F2EBDD]">
                 {lang === "hi" ? sc.nameHi : sc.name}
               </div>
-              <p className="text-slate-300">{sc.description}</p>
+              <p className="text-[#F2EBDD]/75">{sc.description}</p>
               <div className="flex items-center justify-between pt-1 font-mono tabular-nums">
-                <span className="text-slate-400">Est. Drawdown</span>
+                <span className="text-[#F2EBDD]/60">Est. Drawdown</span>
                 <span
                   className={
                     sc.breachesDrawdownLimit
-                      ? "font-bold text-[#F87171]"
-                      : "font-bold text-[#34D399]"
+                      ? "font-bold text-[#FF5A4E]"
+                      : "font-bold text-[#6EE7D8]"
                   }
                 >
                   -{sc.estimatedDrawdownPct}%
                 </span>
               </div>
-              <div className="text-[11px] font-mono text-slate-400">
+              <div className="text-[11px] font-mono text-[#F2EBDD]/60">
                 {sc.formulaNote}
               </div>
               <div className="pt-1">
                 {sc.breachesDrawdownLimit ? (
-                  <span className="inline-flex items-center gap-1 text-[#F87171] font-medium">
+                  <span className="inline-flex items-center gap-1 text-[#FF5A4E] font-medium">
                     <AlertTriangle className="h-3.5 w-3.5" /> Breaches{" "}
                     {policy.maxDrawdownLimitPct}% Limit
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[#34D399] font-medium">
+                  <span className="inline-flex items-center gap-1 text-[#6EE7D8] font-medium">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Within{" "}
                     {policy.maxDrawdownLimitPct}% Limit
                   </span>
@@ -379,8 +391,8 @@ export function PortfolioView({
       </div>
 
       {/* Assumptions */}
-      <div className="rounded-xl border border-[#1B2230] bg-[#121722] p-4 text-xs text-slate-300">
-        <div className="font-semibold uppercase tracking-wider text-slate-400">
+      <div className="rounded-xl border border-[#F2EBDD]/14 bg-[#0D1318] p-4 text-xs text-[#F2EBDD]/80">
+        <div className="font-mono font-semibold uppercase tracking-wider text-[#F2EBDD]/60">
           Portfolio Assumptions & Disclosure
         </div>
         <ul className="mt-2 list-disc space-y-1 pl-4">

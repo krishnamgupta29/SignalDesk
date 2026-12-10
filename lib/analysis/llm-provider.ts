@@ -40,37 +40,55 @@ async function callGeminiJson<T>(
   systemInstruction: string,
   userDataJson: string
 ): Promise<T> {
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`,
-    {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(
+    apiKey
+  )}`;
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    contents: [{ role: "user", parts: [{ text: userDataJson }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.2,
+      thinkingConfig: { thinkingBudget: 0 },
+    },
+  });
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch(url, {
       method: "POST",
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(20000),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: "user", parts: [{ text: userDataJson }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.2,
-        },
-      }),
+      body: payload,
+    });
+
+    if (res.ok) {
+      const json = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error("Empty model response");
+      }
+      return JSON.parse(rawText) as T;
     }
-  );
 
-  if (!res.ok) {
-    throw new Error(`Gemini HTTP ${res.status}`);
+    if ((res.status === 429 || res.status === 503) && attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      continue;
+    }
+
+    const bodySnippet = (await res.text().catch(() => ""))
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 200);
+    throw new Error(
+      bodySnippet
+        ? `Gemini HTTP ${res.status}: ${bodySnippet}`
+        : `Gemini HTTP ${res.status}`
+    );
   }
 
-  const json = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error("Empty model response");
-  }
-  return JSON.parse(rawText) as T;
+  throw new Error("Gemini request failed after retry");
 }
 
 interface RawAgentClaim {
@@ -374,6 +392,7 @@ export async function runMultiAgentWithOptionalLLM(params: {
   } catch (err) {
     const reason =
       err instanceof Error ? err.message : "Gemini multi-agent call failed";
+    console.error("[SignalDesk][GeminiFallback]", reason);
     return {
       result: null,
       meta: {

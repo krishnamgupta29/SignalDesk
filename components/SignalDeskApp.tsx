@@ -124,7 +124,9 @@ export function SignalDeskApp({
   >({});
   const [shockAdjustmentPct, setShockAdjustmentPct] = useState(0);
 
-  const [loadingKey, setLoadingKey] = useState<string | null>(null);
+  const [loadingKey, setLoadingKey] = useState<string | null>(
+    "live:nse_mcp:RELIANCE"
+  );
   const [isShockRunning, setIsShockRunning] = useState(false);
   const [selectedClaim, setSelectedClaim] = useState<StructuredClaim | null>(
     null
@@ -505,15 +507,19 @@ export function SignalDeskApp({
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] text-[#F3F4F6] flex flex-col">
+    <div className="relative min-h-screen bg-[#07090C] text-[#F2EBDD] flex flex-col">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 sd-layered-grid opacity-30"
+      />
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#1B2230] bg-[#0B0E14]/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#F2EBDD]/12 bg-[#07090C]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileNavOpen((o) => !o)}
-              className="rounded-lg border border-[#1B2230] bg-[#121722] p-2 text-slate-300 lg:hidden"
+              className="border border-[#F2EBDD]/18 bg-[#0D1318] p-2 text-[#F2EBDD]/80 hover:border-[#FFB020] hover:text-[#FFB020] lg:hidden"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileNavOpen}
               aria-controls="workspace-nav"
@@ -526,22 +532,22 @@ export function SignalDeskApp({
             </button>
             <Link
               href="/"
-              className="flex items-center gap-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#60A5FA]"
+              className="flex items-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#FFB020]"
               title="Back to SignalDesk landing page"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#60A5FA]/40 bg-[#60A5FA]/15 text-[#60A5FA]">
+              <div className="flex h-8 w-8 items-center justify-center border border-[#FFB020]/45 bg-[#0D1318] text-[#FFB020]">
                 <Activity className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold tracking-tight text-white">
+                  <span className="font-serif text-lg tracking-tight text-[#F2EBDD]">
                     SignalDesk
                   </span>
-                  <span className="hidden text-xs text-slate-400 sm:inline">
+                  <span className="hidden text-xs text-[#F2EBDD]/60 sm:inline">
                     · {copy.tagline}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="font-mono text-[10px] text-[#F2EBDD]/55">
                   {copy.subTagline}
                 </div>
               </div>
@@ -695,15 +701,15 @@ export function SignalDeskApp({
       </header>
 
       {/* Visible Paper-Only / Educational Disclaimer */}
-      <div className="border-b border-[#1B2230] bg-[#121722]/70 px-4 py-2 text-xs text-slate-300 sm:px-6">
+      <div className="relative z-10 border-b border-[#F2EBDD]/12 bg-[#0D1318]/80 px-4 py-2 text-xs text-[#F2EBDD]/80 sm:px-6">
         <div className="mx-auto flex max-w-[1440px] items-center gap-2">
-          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#FBBF24]" />
+          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#FFB020]" aria-hidden="true" />
           <span>{copy.paperBanner}</span>
         </div>
       </div>
 
       {/* Main Layout */}
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
         {/* Left Navigation */}
         <aside
           id="workspace-nav"
@@ -713,7 +719,7 @@ export function SignalDeskApp({
         >
           <nav
             aria-label="Workspace sections"
-            className="space-y-1 rounded-xl border border-[#1B2230] bg-[#121722] p-2"
+            className="space-y-1 border border-[#F2EBDD]/12 bg-[#0D1318] p-2"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -727,10 +733,10 @@ export function SignalDeskApp({
                     setActiveTab(item.id);
                     setMobileNavOpen(false);
                   }}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                  className={`flex w-full items-center gap-2.5 border-l-2 px-3 py-2 text-left text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-[#60A5FA]/15 text-[#60A5FA] border border-[#60A5FA]/30"
-                      : "text-slate-300 hover:bg-[#1B2230]/60 hover:text-white border border-transparent"
+                      ? "border-[#FFB020] bg-[#FFB020]/12 text-[#FFB020]"
+                      : "border-transparent text-[#F2EBDD]/75 hover:bg-[#07090C] hover:text-[#F2EBDD]"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -740,19 +746,20 @@ export function SignalDeskApp({
             })}
           </nav>
 
-          <div className="mt-4 rounded-xl border border-[#1B2230] bg-[#121722] p-3.5 text-[11px] text-slate-400 space-y-1.5">
-            <div className="font-semibold text-slate-300">
+          <div className="mt-4 border border-[#F2EBDD]/12 bg-[#0D1318] p-3.5 text-[11px] text-[#F2EBDD]/65 space-y-1.5">
+            <div className="font-semibold text-[#F2EBDD]">
               {copy.engineDisclosure}
             </div>
-            <div className="font-mono text-[10px] text-[#60A5FA]">
+            <div className="font-mono text-[10px] text-[#6EE7D8]">
               {analysis?.engineMode ?? "LOCAL_DETERMINISTIC"}
             </div>
-            <div className="pt-1 text-slate-500">{copy.noApiKeyNote}</div>
+            <div className="pt-1 text-[#F2EBDD]/50">{copy.noApiKeyNote}</div>
           </div>
         </aside>
 
         {/* Active Content */}
         <main className="min-w-0 flex-1">
+          <div key={activeTab} className="desk-panel-in">
           {activeTab === "overview" && (
             <OverviewView
               mode={mode}
@@ -843,6 +850,7 @@ export function SignalDeskApp({
               lang={lang}
             />
           )}
+          </div>
         </main>
       </div>
 

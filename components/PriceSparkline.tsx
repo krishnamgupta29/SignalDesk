@@ -12,7 +12,7 @@ export function PriceSparkline({
 }) {
   if (!series || series.length < 2) {
     return (
-      <div className="flex h-32 items-center justify-center rounded-lg border border-[#1B2230] bg-[#0E131D] text-xs text-slate-400">
+      <div className="flex h-32 items-center justify-center border border-[#F2EBDD]/12 bg-[#07090C] text-xs text-[#F2EBDD]/60">
         No price series available
       </div>
     );
@@ -37,11 +37,11 @@ export function PriceSparkline({
 
   const polyline = points.map((pt) => `${pt.x},${pt.y}`).join(" ");
   const isPositive = closes[closes.length - 1] >= closes[0];
-  const strokeColor = isPositive ? "#34D399" : "#F87171";
+  const strokeColor = isPositive ? "#6EE7D8" : "#FF5A4E";
 
   return (
-    <div className="rounded-lg border border-[#1B2230] bg-[#0E131D] p-3">
-      <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
+    <div className="border border-[#F2EBDD]/12 bg-[#07090C] p-3.5">
+      <div className="mb-2 flex items-center justify-between text-xs text-[#F2EBDD]/65">
         <span>
           {entityName} ·{" "}
           {isSynthetic
